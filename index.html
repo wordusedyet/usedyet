@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UsedYet: Has this word been a past Wordle answer?</title>
-<meta name="claude:search" content="A one-box word checker: type a five-letter word and it turns green if it has never been a past Wordle answer or red with the dates if it has. Clean, phone-friendly, no spoilers. Also called a past Wordle answers lookup or used-words checker.">
+<meta name="claude:search" content="A one-box word checker: type a five-letter word and it turns green if it has never been a past Wordle answer, red with the dates if it has, or gray if Wordle would not accept it. Drop-down lists show the past 10 days and every past answer. Clean, phone-friendly, no spoilers. Also called a past Wordle answers lookup or used-words checker.">
 <meta name="description" content="Type a five-letter word and instantly see if it has been a past Wordle answer. No spoilers, no clutter.">
 <meta name="theme-color" content="#1d1b3a">
 <style>
@@ -56,9 +56,34 @@
   .result.stop { background: var(--stop-bg); border-color: var(--stop); }
   .result.stop .big { color: var(--stop); }
   .result.stop .dot { background: var(--stop); }
+  .result.nope { border-color: var(--muted); }
+  .result.nope .big { color: var(--muted); }
+  .result.nope .dot { background: var(--muted); }
   .result .small b { color: var(--ink); }
   .note { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 20px; }
   .note b { color: var(--ink); }
+  .lists { margin-top: 22px; border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none; cursor: pointer; padding: 14px 0; min-height: 44px;
+    color: var(--go); font-weight: 700; font-size: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  summary span { text-decoration: underline; text-underline-offset: 3px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "\25BE"; display: inline-block; transition: transform .15s; }
+  details[open] summary::after { transform: rotate(180deg); }
+  summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+  .recent { list-style: none; margin: 0; padding: 0 0 14px; }
+  .recent li { padding: 6px 0; font-size: 15px; }
+  .recent b { font-weight: 700; }
+  .pick { font: inherit; background: none; border: 0; padding: 0; color: var(--go); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; letter-spacing: 0.04em; }
+  .pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .all { display: flex; flex-wrap: wrap; padding: 0 0 16px; font-size: 15px; line-height: 2; }
+  .all .pick { color: var(--ink); text-decoration: none; padding: 0 9px; border-right: 1px solid var(--line); }
+  .all .pick:hover { color: var(--go); text-decoration: underline; }
+  .all sup { font-size: 10px; color: var(--stop); margin-left: 2px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
   footer { width: 100%; max-width: 440px; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 28px; text-align: center; }
 </style>
 </head>
@@ -78,6 +103,18 @@
     Since Feb 2, 2026, the NYT has occasionally brought back old answers, so a red result means <b>unlikely</b>, not impossible.
     Answers are checked through <b id="through"></b>. Today's answer is never included, so there are no spoilers.
   </p>
+
+  <div class="lists">
+    <details id="recentBox">
+      <summary><span>Past 10 days</span></summary>
+      <ul class="recent" id="recent"></ul>
+    </details>
+    <details id="allBox">
+      <summary><span id="allLabel">All past answers</span></summary>
+      <p class="hint">Tap any word to check it. <span style="color:var(--stop)">×2</span> means it has been an answer twice.</p>
+      <div class="all" id="all"></div>
+    </details>
+  </div>
 </main>
 <footer>
   UsedYet is not affiliated with or endorsed by The New York Times.<br>
@@ -86,6 +123,8 @@
 
 <script>
 let DATA = null;
+let WORDS = null;
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(iso) { const [y,m,d] = iso.split("-").map(Number); return MONTHS[m-1] + " " + d + ", " + y; }
 
@@ -93,7 +132,7 @@ const input = document.getElementById("w");
 const box = document.getElementById("result");
 
 function render() {
-  if (!DATA) {
+  if (!DATA || !WORDS) {
     box.className = "result idle";
     box.innerHTML = '<div class="big">Loading answers…</div>';
     return;
@@ -106,13 +145,18 @@ function render() {
     return;
   }
   const plays = DATA[w];
-  if (!plays) {
+  if (!plays && !WORDS.has(w)) {
+    box.className = "result nope";
+    box.innerHTML = '<div class="big"><span class="dot"></span>Not in Wordle\'s word list</div>' +
+      '<div class="small">Wordle won\'t accept <b>' + w + "</b> as a guess. Check the spelling?</div>";
+  } else if (!plays) {
     box.className = "result go";
     box.innerHTML = '<div class="big"><span class="dot"></span>Try it!</div>' +
       '<div class="small"><b>' + w + "</b> has never been a Wordle answer.</div>";
   } else {
     const list = plays.map(p => fmt(p[1]) + " (#" + p[0] + ")").join(" and ");
-    const again = plays.length > 1 ? " It's already come back once." : "";
+    const n = plays.length - 1;
+    const again = n ? " It's already come back " + (n === 1 ? "once" : n + " times") + "." : "";
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>Used</div>' +
       '<div class="small"><b>' + w + "</b> was the answer on " + list + "." + again + "</div>";
@@ -120,12 +164,43 @@ function render() {
 }
 input.addEventListener("input", render);
 
-fetch("answers.json", { cache: "no-cache" })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => {
+function longDate(iso) {
+  const [y,m,d] = iso.split("-").map(Number);
+  return DAYS[new Date(Date.UTC(y, m-1, d)).getUTCDay()] + ", " + MONTHS[m-1] + " " + d;
+}
+
+function buildLists(d) {
+  const plays = [];
+  for (const [w, ps] of Object.entries(d)) for (const [n, iso] of ps) plays.push({ w, n, iso });
+  plays.sort((a, b) => b.iso.localeCompare(a.iso));
+  document.getElementById("recent").innerHTML = plays.slice(0, 10).map(p =>
+    "<li><b>" + longDate(p.iso) + " (#" + p.n + "):</b> " +
+    '<button class="pick" data-w="' + p.w + '">' + p.w + "</button></li>").join("");
+  const words = Object.keys(d).sort();
+  document.getElementById("allLabel").textContent = "All past answers (" + words.length.toLocaleString() + ")";
+  document.getElementById("all").innerHTML = words.map(w =>
+    '<button class="pick" data-w="' + w + '">' + w + (d[w].length > 1 ? "<sup>×" + d[w].length + "</sup>" : "") + "</button>").join("");
+}
+
+document.querySelector(".lists").addEventListener("click", e => {
+  const b = e.target.closest(".pick");
+  if (!b) return;
+  input.value = b.dataset.w;
+  render();
+  input.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+Promise.all([
+  fetch("answers.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch("words.txt").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }),
+])
+  .then(([d, txt]) => {
     DATA = d;
+    WORDS = new Set(txt.toUpperCase().split(/\s+/).filter(Boolean));
+    for (const w of Object.keys(d)) WORDS.add(w);
     const latest = Object.values(d).flat().map(p => p[1]).sort().pop();
     document.getElementById("through").textContent = fmt(latest);
+    buildLists(d);
     render();
   })
   .catch(() => {
