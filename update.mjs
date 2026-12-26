@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = new URL("./answers.json", import.meta.url);
+const PAGE = new URL("./index.html", import.meta.url);
 const LAUNCH = "2021-06-19"; // puzzle #0
 const MAX_DAYS_PER_RUN = 60;
 
@@ -54,3 +55,41 @@ if (added) {
   writeFileSync(FILE, JSON.stringify(sorted));
 }
 console.log(added ? `Done: ${added} new answer(s).` : `Already up to date through ${latest}.`);
+
+// Write the lists and numbers straight into index.html, so search engines
+// can read them without running the page's script. The script rebuilds the
+// same content from answers.json when the page loads.
+renderPage(answers);
+
+function renderPage(d) {
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const parts = (iso) => iso.split("-").map(Number);
+  const fmt = (iso) => { const [y, m, dd] = parts(iso); return `${MONTHS[m - 1]} ${dd}, ${y}`; };
+  const longDate = (iso) => { const [y, m, dd] = parts(iso); return `${DAYS[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]}, ${MONTHS[m - 1]} ${dd}`; };
+
+  const plays = [];
+  for (const [w, ps] of Object.entries(d)) for (const [n, iso] of ps) plays.push({ w, n, iso });
+  plays.sort((a, b) => b.iso.localeCompare(a.iso));
+  const words = Object.keys(d).sort();
+
+  const fill = {
+    through: fmt(plays[0].iso),
+    recent: plays.slice(0, 10).map((p) =>
+      `<li><b>${longDate(p.iso)} (#${p.n}):</b> <button class="pick" data-w="${p.w}">${p.w}</button></li>`).join(""),
+    allLabel: `All past answers (${words.length.toLocaleString("en-US")})`,
+    all: words.map((w) =>
+      `<button class="pick" data-w="${w}">${w}${d[w].length > 1 ? `<sup>×${d[w].length}</sup>` : ""}</button>`).join(""),
+    count: words.length.toLocaleString("en-US"),
+    repeats: String(words.filter((w) => d[w].length > 1).length),
+    latestNum: `#${plays[0].n}`,
+  };
+
+  let html = readFileSync(PAGE, "utf8");
+  for (const [id, inner] of Object.entries(fill)) {
+    const re = new RegExp(`(<(\\w+)\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</\\2>)`);
+    if (!re.test(html)) throw new Error(`index.html is missing the element with id="${id}"`);
+    html = html.replace(re, (_, open, _tag, close) => open + inner + close);
+  }
+  writeFileSync(PAGE, html);
+}

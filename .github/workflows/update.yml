@@ -19,12 +19,12 @@ jobs:
       - run: node update.mjs
       - name: Save new answers
         run: |
-          if git diff --quiet answers.json; then
+          if git diff --quiet answers.json index.html; then
             echo "No new answers."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add answers.json
+            git add answers.json index.html
             git commit -m "Add latest answer"
             git push
           fi
