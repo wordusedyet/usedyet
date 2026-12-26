@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UsedYet: Has this word been a past Wordle answer?</title>
+<meta name="claude:search" content="A one-box word checker: type a five-letter word and it turns green if it has never been a past Wordle answer or red with the dates if it has. Clean, phone-friendly, no spoilers. Also called a past Wordle answers lookup or used-words checker.">
+<meta name="description" content="Type a five-letter word and instantly see if it has been a past Wordle answer. No spoilers, no clutter.">
+<meta name="theme-color" content="#1d1b3a">
+<style>
+  :root { color-scheme: light dark;
+    --bg: light-dark(#f6f4ef,#14132a); --ink: light-dark(#1d1b3a,#f2f0ff); --muted: light-dark(#6b6880,#a29fbd);
+    --card: light-dark(#ffffff,#1f1d3d); --line: light-dark(#e3dfd6,#34315a);
+    --go: light-dark(#0f8a5f,#3fd39a); --go-bg: light-dark(#e3f5ec,#12392c);
+    --stop: light-dark(#c8323c,#ff6b74); --stop-bg: light-dark(#fbe6e7,#3d1a22); }
+  :root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(28px, env(safe-area-inset-top)) 20px 24px;
+  }
+  main { width: 100%; max-width: 440px; flex: 1; }
+  .brand { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 4px; }
+  .brand h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0; }
+  .brand h1 span { color: var(--go); }
+  .tag { color: var(--muted); margin: 0 0 24px; font-size: 16px; line-height: 1.4; }
+  label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  input {
+    width: 100%; font: inherit; font-size: 40px; font-weight: 700;
+    letter-spacing: 0.35em; text-transform: uppercase; text-align: center;
+    padding: 16px 12px 16px calc(12px + 0.35em);
+    border: 2px solid var(--line); border-radius: 18px;
+    background: var(--card); color: var(--ink); outline: none;
+    transition: border-color .15s;
+  }
+  input:focus { border-color: var(--ink); }
+  input::placeholder { color: var(--line); letter-spacing: 0.35em; }
+  .result {
+    margin-top: 16px; border-radius: 18px; padding: 22px 20px;
+    min-height: 116px; display: flex; flex-direction: column; justify-content: center;
+    background: var(--card); border: 2px solid var(--line);
+    transition: background .15s, border-color .15s;
+  }
+  .result .big { font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .result .small { margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .result .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+  .result.idle .big { color: var(--muted); font-weight: 600; font-size: 18px; }
+  .result.go { background: var(--go-bg); border-color: var(--go); }
+  .result.go .big { color: var(--go); }
+  .result.go .dot { background: var(--go); }
+  .result.stop { background: var(--stop-bg); border-color: var(--stop); }
+  .result.stop .big { color: var(--stop); }
+  .result.stop .dot { background: var(--stop); }
+  .result .small b { color: var(--ink); }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 20px; }
+  .note b { color: var(--ink); }
+  footer { width: 100%; max-width: 440px; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 28px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><h1>Used<span>Yet</span>?</h1></div>
+  <p class="tag">Type a five-letter word to see if it's already been a Wordle answer.</p>
+
+  <label for="w">Your word</label>
+  <input id="w" maxlength="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="•••••" aria-describedby="result" autofocus>
+
+  <div id="result" class="result idle" role="status" aria-live="polite">
+    <div class="big">Waiting for 5 letters…</div>
+  </div>
+
+  <p class="note">
+    Since Feb 2, 2026, the NYT has occasionally brought back old answers, so a red result means <b>unlikely</b>, not impossible.
+    Answers are checked through <b id="through"></b>. Today's answer is never included, so there are no spoilers.
+  </p>
+</main>
+<footer>
+  UsedYet is not affiliated with or endorsed by The New York Times.<br>
+  Wordle is a trademark of The New York Times Company.
+</footer>
+
+<script>
+let DATA = null;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmt(iso) { const [y,m,d] = iso.split("-").map(Number); return MONTHS[m-1] + " " + d + ", " + y; }
+
+const input = document.getElementById("w");
+const box = document.getElementById("result");
+
+function render() {
+  if (!DATA) {
+    box.className = "result idle";
+    box.innerHTML = '<div class="big">Loading answers…</div>';
+    return;
+  }
+  const w = input.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5);
+  if (input.value !== w) input.value = w;
+  if (w.length < 5) {
+    box.className = "result idle";
+    box.innerHTML = '<div class="big">' + (w.length ? (5 - w.length) + " more letter" + (w.length === 4 ? "" : "s") + "…" : "Waiting for 5 letters…") + "</div>";
+    return;
+  }
+  const plays = DATA[w];
+  if (!plays) {
+    box.className = "result go";
+    box.innerHTML = '<div class="big"><span class="dot"></span>Try it!</div>' +
+      '<div class="small"><b>' + w + "</b> has never been a Wordle answer.</div>";
+  } else {
+    const list = plays.map(p => fmt(p[1]) + " (#" + p[0] + ")").join(" and ");
+    const again = plays.length > 1 ? " It's already come back once." : "";
+    box.className = "result stop";
+    box.innerHTML = '<div class="big"><span class="dot"></span>Used</div>' +
+      '<div class="small"><b>' + w + "</b> was the answer on " + list + "." + again + "</div>";
+  }
+}
+input.addEventListener("input", render);
+
+fetch("answers.json", { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => {
+    DATA = d;
+    const latest = Object.values(d).flat().map(p => p[1]).sort().pop();
+    document.getElementById("through").textContent = fmt(latest);
+    render();
+  })
+  .catch(() => {
+    box.className = "result idle";
+    box.innerHTML = '<div class="big">Couldn\'t load the answer list. Please refresh.</div>';
+  });
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ w: input.value }));
+if (hot?.ready) hot.ready(d => { if (d && typeof d.w === "string") input.value = d.w; render(); });
+else render();
+</script>
+</body>
+</html>
