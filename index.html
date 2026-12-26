@@ -110,10 +110,6 @@
     <div class="big">Waiting for 5 letters…</div>
   </div>
 
-  <p class="note">
-    Since Feb 2, 2026, the NYT has occasionally brought back old answers, so a red result means <b>unlikely</b>, not impossible.
-    Answers are checked through <b id="through">Dec 25, 2026</b>. Today's answer is never included, so there are no spoilers.
-  </p>
 
   <div class="lists">
     <details id="recentBox">
@@ -135,7 +131,7 @@
         <h3>How many Wordle answers have there been?</h3>
         <p>Puzzle <b id="latestNum">#2015</b> was the most recent, and <b id="count">1,986</b> different words have been answers so far. The full list is under <b>All past answers</b>.</p>
         <h3>Will this spoil today's puzzle?</h3>
-        <p>No. Today's answer is never included. The list updates each morning with the previous day's answer.</p>
+        <p>No. Today's answer is never included. The list updates each morning with the previous day's answer and currently runs through <b id="through">Dec 25, 2026</b>.</p>
       </div>
     </details>
   </div>
@@ -179,11 +175,9 @@ function render() {
       '<div class="small"><b>' + w + "</b> has never been a Wordle answer.</div>";
   } else {
     const list = plays.map(p => fmt(p[1]) + " (#" + p[0] + ")").join(" and ");
-    const n = plays.length - 1;
-    const again = n ? " It's already come back " + (n === 1 ? "once" : n + " times") + "." : "";
     box.className = "result stop";
-    box.innerHTML = '<div class="big"><span class="dot"></span>Used</div>' +
-      '<div class="small"><b>' + w + "</b> was the answer on " + list + "." + again + "</div>";
+    box.innerHTML = '<div class="big"><span class="dot"></span>Unlikely</div>' +
+      '<div class="small"><b>' + w + "</b> was used on " + list + ".</div>";
   }
 }
 input.addEventListener("input", render);
