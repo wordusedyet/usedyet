@@ -76,7 +76,7 @@ function renderPage(d) {
   const fill = {
     through: fmt(plays[0].iso),
     recent: plays.slice(0, 10).map((p) =>
-      `<li><b>${longDate(p.iso)} (#${p.n}):</b> <button class="pick" data-w="${p.w}">${p.w}</button></li>`).join(""),
+      `<li><b>${longDate(p.iso)} (#${p.n}):</b> <button class="pick" data-w="${p.w}">${p.w}${useNo(d, p) > 1 ? `<sup>×${useNo(d, p)}</sup>` : ""}</button></li>`).join(""),
     allLabel: `All past answers (${words.length.toLocaleString("en-US")})`,
     ...azLists(d),
     count: words.length.toLocaleString("en-US"),
@@ -159,3 +159,5 @@ function azLists(d) {
   return { az, all };
 }
 
+// which use of the word this puzzle was (1st, 2nd, ...)
+function useNo(d, p) { return d[p.w].map((x) => x[1]).sort().indexOf(p.iso) + 1; }

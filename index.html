@@ -104,6 +104,7 @@
   .recent { list-style: none; margin: 0; padding: 0 0 14px; }
   .recent li { padding: 6px 0; font-size: 15px; }
   .recent b { font-weight: 400; color: var(--muted); }
+  .recent sup { font-size: 10px; color: var(--stop); margin-left: 2px; display: inline-block; text-decoration: none; }
   .pick { font: inherit; background: none; border: 0; padding: 0; color: var(--go); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; letter-spacing: 0.04em; }
   .pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .all { padding: 0 0 16px; font-size: 15px; line-height: 2; }
@@ -194,7 +195,7 @@
     </details>
     <details id="recentBox">
       <summary><span>Past 10 days</span></summary>
-      <ul class="recent" id="recent"><li><b>Saturday, Dec 26 (#2016):</b> <button class="pick" data-w="REACT">REACT</button></li><li><b>Friday, Dec 25 (#2015):</b> <button class="pick" data-w="SWIFT">SWIFT</button></li><li><b>Thursday, Dec 24 (#2014):</b> <button class="pick" data-w="ABODE">ABODE</button></li><li><b>Wednesday, Dec 23 (#2013):</b> <button class="pick" data-w="HEDGE">HEDGE</button></li><li><b>Tuesday, Dec 22 (#2012):</b> <button class="pick" data-w="DOZEN">DOZEN</button></li><li><b>Monday, Dec 21 (#2011):</b> <button class="pick" data-w="FLUSH">FLUSH</button></li><li><b>Sunday, Dec 20 (#2010):</b> <button class="pick" data-w="NEXUS">NEXUS</button></li><li><b>Saturday, Dec 19 (#2009):</b> <button class="pick" data-w="STUCK">STUCK</button></li><li><b>Friday, Dec 18 (#2008):</b> <button class="pick" data-w="TREAD">TREAD</button></li><li><b>Thursday, Dec 17 (#2007):</b> <button class="pick" data-w="VROOM">VROOM</button></li></ul>
+      <ul class="recent" id="recent"><li><b>Saturday, Dec 26 (#2016):</b> <button class="pick" data-w="REACT">REACT<sup>×2</sup></button></li><li><b>Friday, Dec 25 (#2015):</b> <button class="pick" data-w="SWIFT">SWIFT</button></li><li><b>Thursday, Dec 24 (#2014):</b> <button class="pick" data-w="ABODE">ABODE</button></li><li><b>Wednesday, Dec 23 (#2013):</b> <button class="pick" data-w="HEDGE">HEDGE</button></li><li><b>Tuesday, Dec 22 (#2012):</b> <button class="pick" data-w="DOZEN">DOZEN<sup>×2</sup></button></li><li><b>Monday, Dec 21 (#2011):</b> <button class="pick" data-w="FLUSH">FLUSH</button></li><li><b>Sunday, Dec 20 (#2010):</b> <button class="pick" data-w="NEXUS">NEXUS</button></li><li><b>Saturday, Dec 19 (#2009):</b> <button class="pick" data-w="STUCK">STUCK</button></li><li><b>Friday, Dec 18 (#2008):</b> <button class="pick" data-w="TREAD">TREAD</button></li><li><b>Thursday, Dec 17 (#2007):</b> <button class="pick" data-w="VROOM">VROOM</button></li></ul>
     </details>
     <details id="allBox">
       <summary><span id="allLabel">All past answers (1,986)</span></summary>
@@ -409,13 +410,16 @@ function azLists(d) {
 }
 
 
+// which use of the word this puzzle was (1st, 2nd, ...)
+function useNo(d, p) { return d[p.w].map(x => x[1]).sort().indexOf(p.iso) + 1; }
+
 function buildLists(d) {
   const plays = [];
   for (const [w, ps] of Object.entries(d)) for (const [n, iso] of ps) plays.push({ w, n, iso });
   plays.sort((a, b) => b.iso.localeCompare(a.iso));
   document.getElementById("recent").innerHTML = plays.slice(0, 10).map(p =>
     "<li><b>" + longDate(p.iso) + " (#" + p.n + "):</b> " +
-    '<button class="pick" data-w="' + p.w + '">' + p.w + "</button></li>").join("");
+    '<button class="pick" data-w="' + p.w + '">' + p.w + (useNo(d, p) > 1 ? "<sup>\u00d7" + useNo(d, p) + "</sup>" : "") + "</button></li>").join("");
   const words = Object.keys(d).sort();
   document.getElementById("allLabel").textContent = "All past answers (" + words.length.toLocaleString("en-US") + ")";
   document.getElementById("count").textContent = words.length.toLocaleString("en-US");
