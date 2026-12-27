@@ -108,7 +108,7 @@ function quickest(d) {
   if (!best) return null;
   const [ay, am, ad] = best.a.split("-").map(Number), [by, bm, bd] = best.b.split("-").map(Number);
   let months = (by - ay) * 12 + (bm - am) - (bd < ad ? 1 : 0);
-  const gap = best.days < 60 ? best.days + " days" : months < 24 ? months + " months" : (Math.round(months / 1.2) / 10) + " years";
+  const gap = best.days.toLocaleString("en-US") + " days";
   return { word: best.w, days: best.days, gap, range: "(" + M[am - 1] + " " + ay + " \u2192 " + M[bm - 1] + " " + by + ")" };
 }
 
