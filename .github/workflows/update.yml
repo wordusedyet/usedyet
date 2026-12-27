@@ -17,14 +17,16 @@ jobs:
         with:
           node-version: 20
       - run: node update.mjs
+      - name: Build word pages and sitemap
+        run: python3 build_pages.py
       - name: Save new answers
         run: |
-          if git diff --quiet answers.json index.html; then
+          if [ -z "$(git status --porcelain)" ]; then
             echo "No new answers."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add answers.json index.html
+            git add -A
             git commit -m "Add latest answer"
             git push
           fi

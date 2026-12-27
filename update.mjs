@@ -76,7 +76,7 @@ function renderPage(d) {
   const fill = {
     through: fmt(plays[0].iso),
     recent: plays.slice(0, 10).map((p) =>
-      `<li><b>${longDate(p.iso)} (#${p.n}):</b> <button class="pick" data-w="${p.w}">${p.w}${useNo(d, p) > 1 ? `<sup>×${useNo(d, p)}</sup>` : ""}</button></li>`).join(""),
+      `<li><b>${longDate(p.iso)} (#${p.n}):</b> <a class="pick" href="/${p.w.toLowerCase()}/" data-w="${p.w}">${p.w}${useNo(d, p) > 1 ? `<sup>×${useNo(d, p)}</sup>` : ""}</a></li>`).join(""),
     allLabel: `All past answers (${words.length.toLocaleString("en-US")})`,
     ...azLists(d),
     count: words.length.toLocaleString("en-US"),
@@ -150,7 +150,7 @@ function azLists(d) {
   const words = Object.keys(d).sort();
   const groups = {};
   for (const w of words) (groups[w[0]] ||= []).push(w);
-  const pick = (w) => '<button class="pick" data-w="' + w + '">' + w + (d[w].length > 1 ? "<sup>\u00d7" + d[w].length + "</sup>" : "") + "</button>";
+  const pick = (w) => '<a class="pick" href="/' + w.toLowerCase() + '/" data-w="' + w + '">' + w + (d[w].length > 1 ? "<sup>\u00d7" + d[w].length + "</sup>" : "") + "</a>";
   const az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((l) => groups[l]
     ? '<button class="jump" data-l="' + l + '">' + l + "</button>"
     : '<span class="jump off">' + l + "</span>").join("");
