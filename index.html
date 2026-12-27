@@ -327,8 +327,8 @@ function render() {
     const agoText = ago <= 0 ? "today" : ago === 1 ? "yesterday" : ago.toLocaleString("en-US") + " days ago";
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>Unlikely</div>' +
-      '<div class="small"><b>' + w + "</b> was used on " + list +
-      (plays.length > 1 ? ". Last used " + agoText + "." : ", " + agoText + ".") + "</div>";
+      '<div class="small"><b>' + w + "</b> was used on " + list + ".</div>" +
+      '<div class="small">' + (plays.length > 1 ? "Last used " + agoText : agoText.charAt(0).toUpperCase() + agoText.slice(1)) + ".</div>";
   }
 }
 input.addEventListener("input", render);
