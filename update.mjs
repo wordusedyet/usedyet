@@ -82,7 +82,7 @@ function renderPage(d) {
       `<button class="pick" data-w="${w}">${w}${d[w].length > 1 ? `<sup>×${d[w].length}</sup>` : ""}</button>`).join(""),
     count: words.length.toLocaleString("en-US"),
     repeats: String(words.filter((w) => d[w].length > 1).length),
-    ...(() => { const q = quickest(d); return q ? { quickWord: q.word, quickGap: q.gap, quickRange: q.range } : {}; })(),
+    ...facts(d),
     latestNum: `#${plays[0].n}`,
   };
 
@@ -111,4 +111,38 @@ function quickest(d) {
   let months = (by - ay) * 12 + (bm - am) - (bd < ad ? 1 : 0);
   const gap = best.days < 60 ? best.days + " days" : months < 24 ? months + " months" : (Math.round(months / 1.2) / 10) + " years";
   return { word: best.w, gap, range: "(" + M[am - 1] + " " + ay + " \u2192 " + M[bm - 1] + " " + by + ")" };
+}
+
+function facts(d) {
+  const words = Object.keys(d);
+  const out = {};
+  const q = quickest(d);
+  if (q) Object.assign(out, { quickWord: q.word, quickGap: q.gap, quickRange: q.range });
+  const starters = ["CRANE", "SLATE", "AUDIO", "STARE", "RAISE", "ARISE", "CRATE", "TRACE", "ADIEU"];
+  const once = starters.filter((w) => d[w] && d[w].length === 1);
+  const more = starters.filter((w) => d[w] && d[w].length > 1);
+  const never = starters.filter((w) => !d[w]);
+  const join = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  let s = "";
+  if (once.length) s += join(once) + (once.length > 1 ? " have all been answers" : " has been an answer");
+  if (more.length) s += (s ? ", and " : "") + join(more) + " " + (more.length > 1 ? "have" : "has") + " been one twice";
+  s += ".";
+  if (never.length) s += " " + join(never) + " " + (never.length > 1 ? "have" : "has") + " never been the answer.";
+  out.starters = s;
+  const count = (f) => words.filter(f).length;
+  const first = {}; for (const w of words) first[w[0]] = (first[w[0]] || 0) + 1;
+  const firstSorted = Object.entries(first).sort((a, b) => b[1] - a[1]);
+  out.firstLetter = firstSorted[0][0];
+  out.firstCount = String(firstSorted[0][1]);
+  out.firstShare = "about 1 in " + Math.round(words.length / firstSorted[0][1]);
+  out.firstNext = join(firstSorted.slice(1, 5).map((x) => x[0]));
+  const dbl = count((w) => new Set(w).size < 5);
+  out.doublePct = Math.round(100 * dbl / words.length) + "%";
+  const letters = {}; for (const w of words) for (const ch of new Set(w)) letters[ch] = (letters[ch] || 0) + 1;
+  const lSorted = Object.entries(letters).sort((a, b) => b[1] - a[1]);
+  out.topLetter = lSorted[0][0];
+  out.topLetterCount = lSorted[0][1].toLocaleString("en-US");
+  out.topLetterNext = join(lSorted.slice(1, 6).map((x) => x[0]));
+  out.pluralCount = String(count((w) => w.endsWith("S") && !w.endsWith("SS")));
+  return out;
 }
