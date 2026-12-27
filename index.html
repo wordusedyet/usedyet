@@ -134,6 +134,7 @@
   .patclear { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; padding: 0 4px; }
   .patres { font-size: 15px; margin: 10px 0 4px; color: var(--ink); }
   .patres b { letter-spacing: 0.12em; }
+  .tapnote { color: var(--go); font-weight: 700; }
   .patlist { font-size: 15px; line-height: 2; padding-bottom: 14px; }
   .patlist .pick, .grp .pick { color: var(--ink); text-decoration: none; padding: 0 9px; border-right: 1px solid var(--line); }
   .patlist sup { font-size: 10px; color: var(--stop); margin-left: 2px; }
@@ -435,8 +436,8 @@ document.getElementById("toTop").addEventListener("click", () => {
     if (!DATA) { res.textContent = "Loading answers…"; return; }
     const hits = Object.keys(DATA).filter(w => pat.every((l, i) => !l || w[i] === l)).sort();
     res.innerHTML = hits.length
-      ? "<b>" + shown + "</b>: " + hits.length.toLocaleString("en-US") + " past answer" + (hits.length === 1 ? " fits" : "s fit") + "."
-      : "<b>" + shown + "</b>: no past answers fit.";
+      ? "<b>" + shown + "</b>: " + hits.length.toLocaleString("en-US") + " past answer" + (hits.length === 1 ? " matches" : "s match") + '. <span class="tapnote">Tap ' + (hits.length === 1 ? "it" : "any word") + " to see when it was used.</span>"
+      : "<b>" + shown + "</b>: no past answers match.";
     list.innerHTML = hits.map(w => '<button class="pick" data-w="' + w + '">' + w + (DATA[w].length > 1 ? "<sup>\u00d7" + DATA[w].length + "</sup>" : "") + "</button>").join("");
   };
   cells.forEach((c, i) => {
