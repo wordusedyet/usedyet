@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UsedYet | Past Wordle Answers Checker: Has This Word Been Used?</title>
-<meta name="claude:search" content="A one-box word checker: type a five-letter word and it turns green if it has never been a past Wordle answer, red with the dates if it has, or gray if Wordle would not accept it. Drop-down lists show the past 10 days, every past answer, an FAQ, and Wordle stats and trivia. Clean, phone-friendly, no spoilers. Also called a past Wordle answers lookup or used-words checker.">
+<meta name="claude:search" content="A one-box word checker: type a five-letter word and it turns green if it has never been a past Wordle answer, red with the dates if it has, or gray if Wordle would not accept it. Drop-down lists include a pattern checker (fill in known letters to see which past answers fit), the past 10 days, every past answer, an FAQ, and Wordle stats and trivia. Clean, phone-friendly, no spoilers. Also called a past Wordle answers lookup or used-words checker.">
 <meta name="description" content="Check if a word has been a past Wordle answer, see yesterday's answer and the last 10 days, and browse every previous Wordle answer. Updated daily, no spoilers.">
 <meta name="theme-color" content="#1d1b3a">
 <link rel="canonical" href="https://usedyet.com/">
@@ -123,6 +123,17 @@
   .faq p { font-size: 15px; line-height: 1.5; margin: 0 0 10px; color: var(--muted); }
   .faq b { color: var(--ink); }
   .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .patrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pat { display: grid; grid-template-columns: repeat(5, 46px); gap: 6px; }
+  .pc { width: 46px; height: 50px; font: inherit; font-size: 22px; font-weight: 800; text-align: center; text-transform: uppercase; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 0; caret-color: var(--go); }
+  .pc:focus { outline: none; border-color: var(--go); box-shadow: 0 0 0 3px var(--go-bg); }
+  .pc.on { border-color: var(--ink); }
+  .patclear { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; padding: 0 4px; }
+  .patres { font-size: 15px; margin: 10px 0 4px; color: var(--ink); }
+  .patres b { letter-spacing: 0.12em; }
+  .patlist { font-size: 15px; line-height: 2; padding-bottom: 14px; }
+  .patlist .pick, .grp .pick { color: var(--ink); text-decoration: none; padding: 0 9px; border-right: 1px solid var(--line); }
+  .patlist sup { font-size: 10px; color: var(--stop); margin-left: 2px; }
   .share { margin: 20px 0 0; }
   .share button {
     font: inherit; font-size: 15px; color: var(--ink); background: var(--card);
@@ -159,6 +170,22 @@
 
 
   <div class="lists">
+    <details id="patBox">
+      <summary><span>Check a pattern</span></summary>
+      <p class="hint">Know some of the letters? Fill in the ones you know, leave the rest blank, and see which past answers fit.</p>
+      <div class="patrow">
+        <div class="pat" id="pat">
+          <input class="pc" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 1">
+          <input class="pc" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 2">
+          <input class="pc" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 3">
+          <input class="pc" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 4">
+          <input class="pc" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Letter 5">
+        </div>
+        <button class="patclear" id="patClear" type="button">Clear</button>
+      </div>
+      <p class="patres" id="patRes" role="status" aria-live="polite">Fill in at least one letter.</p>
+      <p class="grp patlist" id="patList"></p>
+    </details>
     <details id="recentBox">
       <summary><span>Past 10 days</span></summary>
       <ul class="recent" id="recent"><li><b>Friday, Dec 25 (#2015):</b> <button class="pick" data-w="SWIFT">SWIFT</button></li><li><b>Thursday, Dec 24 (#2014):</b> <button class="pick" data-w="ABODE">ABODE</button></li><li><b>Wednesday, Dec 23 (#2013):</b> <button class="pick" data-w="HEDGE">HEDGE</button></li><li><b>Tuesday, Dec 22 (#2012):</b> <button class="pick" data-w="DOZEN">DOZEN</button></li><li><b>Monday, Dec 21 (#2011):</b> <button class="pick" data-w="FLUSH">FLUSH</button></li><li><b>Sunday, Dec 20 (#2010):</b> <button class="pick" data-w="NEXUS">NEXUS</button></li><li><b>Saturday, Dec 19 (#2009):</b> <button class="pick" data-w="STUCK">STUCK</button></li><li><b>Friday, Dec 18 (#2008):</b> <button class="pick" data-w="TREAD">TREAD</button></li><li><b>Thursday, Dec 17 (#2007):</b> <button class="pick" data-w="VROOM">VROOM</button></li><li><b>Wednesday, Dec 16 (#2006):</b> <button class="pick" data-w="LAYUP">LAYUP</button></li></ul>
@@ -394,6 +421,40 @@ document.getElementById("toTop").addEventListener("click", () => {
   w.focus({ preventScroll: true });
 });
 
+// Pattern checker: positional letters, shows only past answers that fit.
+{
+  const cells = [...document.querySelectorAll("#pat .pc")];
+  const res = document.getElementById("patRes"), list = document.getElementById("patList");
+  const update = () => {
+    const pat = cells.map(c => c.value.toUpperCase());
+    cells.forEach(c => c.classList.toggle("on", !!c.value));
+    if (!pat.some(Boolean)) { res.textContent = "Fill in at least one letter."; list.innerHTML = ""; return; }
+    const shown = pat.map(l => l || "_").join(" ");
+    if (!DATA) { res.textContent = "Loading answers…"; return; }
+    const hits = Object.keys(DATA).filter(w => pat.every((l, i) => !l || w[i] === l)).sort();
+    res.innerHTML = hits.length
+      ? "<b>" + shown + "</b>: " + hits.length.toLocaleString("en-US") + " past answer" + (hits.length === 1 ? " fits" : "s fit") + "."
+      : "<b>" + shown + "</b>: no past answers fit.";
+    list.innerHTML = hits.map(w => '<button class="pick" data-w="' + w + '">' + w + (DATA[w].length > 1 ? "<sup>\u00d7" + DATA[w].length + "</sup>" : "") + "</button>").join("");
+  };
+  cells.forEach((c, i) => {
+    c.addEventListener("input", () => {
+      const v = c.value.toUpperCase().replace(/[^A-Z]/g, "");
+      c.value = v.slice(-1);
+      if (c.value && i < 4) cells[i + 1].focus();
+      update();
+    });
+    c.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && !c.value && i > 0) { e.preventDefault(); cells[i - 1].value = ""; cells[i - 1].focus(); update(); }
+      else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); cells[i - 1].focus(); }
+      else if (e.key === "ArrowRight" && i < 4) { e.preventDefault(); cells[i + 1].focus(); }
+    });
+    c.addEventListener("focus", () => c.select());
+  });
+  document.getElementById("patClear").addEventListener("click", () => { cells.forEach(c => (c.value = "")); update(); cells[0].focus(); });
+  window.updatePattern = update;
+}
+
 document.querySelector(".lists").addEventListener("click", e => {
   const j = e.target.closest(".jump[data-l]");
   if (j) {
@@ -419,6 +480,7 @@ Promise.all([
     const latest = Object.values(d).flat().map(p => p[1]).sort().pop();
     document.getElementById("through").textContent = fmt(latest);
     buildLists(d);
+    window.updatePattern?.();
     render();
   })
   .catch(() => {
