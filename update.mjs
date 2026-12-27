@@ -82,6 +82,7 @@ function renderPage(d) {
       `<button class="pick" data-w="${w}">${w}${d[w].length > 1 ? `<sup>×${d[w].length}</sup>` : ""}</button>`).join(""),
     count: words.length.toLocaleString("en-US"),
     repeats: String(words.filter((w) => d[w].length > 1).length),
+    ...(() => { const q = quickest(d); return q ? { quickWord: q.word, quickGap: q.gap, quickRange: q.range } : {}; })(),
     latestNum: `#${plays[0].n}`,
   };
 
@@ -92,4 +93,22 @@ function renderPage(d) {
     html = html.replace(re, (_, open, _tag, close) => open + inner + close);
   }
   writeFileSync(PAGE, html);
+}
+
+function quickest(d) {
+  const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let best = null;
+  for (const [w, ps] of Object.entries(d)) {
+    if (ps.length < 2) continue;
+    const ds = ps.map((p) => p[1]).sort();
+    for (let i = 1; i < ds.length; i++) {
+      const days = Math.round((Date.parse(ds[i]) - Date.parse(ds[i - 1])) / 86400000);
+      if (!best || days < best.days) best = { w, a: ds[i - 1], b: ds[i], days };
+    }
+  }
+  if (!best) return null;
+  const [ay, am, ad] = best.a.split("-").map(Number), [by, bm, bd] = best.b.split("-").map(Number);
+  let months = (by - ay) * 12 + (bm - am) - (bd < ad ? 1 : 0);
+  const gap = best.days < 60 ? best.days + " days" : months < 24 ? months + " months" : (Math.round(months / 1.2) / 10) + " years";
+  return { word: best.w, gap, range: "(" + M[am - 1] + " " + ay + " \u2192 " + M[bm - 1] + " " + by + ")" };
 }
