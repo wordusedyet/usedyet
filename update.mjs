@@ -109,14 +109,14 @@ function quickest(d) {
   const [ay, am, ad] = best.a.split("-").map(Number), [by, bm, bd] = best.b.split("-").map(Number);
   let months = (by - ay) * 12 + (bm - am) - (bd < ad ? 1 : 0);
   const gap = best.days < 60 ? best.days + " days" : months < 24 ? months + " months" : (Math.round(months / 1.2) / 10) + " years";
-  return { word: best.w, gap, range: "(" + M[am - 1] + " " + ay + " \u2192 " + M[bm - 1] + " " + by + ")" };
+  return { word: best.w, days: best.days, gap, range: "(" + M[am - 1] + " " + ay + " \u2192 " + M[bm - 1] + " " + by + ")" };
 }
 
 function facts(d) {
   const words = Object.keys(d);
   const out = {};
   const q = quickest(d);
-  if (q) Object.assign(out, { quickWord: q.word, quickGap: q.gap, quickRange: q.range });
+  if (q) Object.assign(out, { quickWord: q.word, quickGap: q.gap, quickRange: q.range, soonDays: q.days.toLocaleString("en-US") + " days", soonWord: q.word });
   const starters = ["CRANE", "SLATE", "AUDIO", "STARE", "RAISE", "ARISE", "CRATE", "TRACE", "ADIEU"];
   const once = starters.filter((w) => d[w] && d[w].length === 1);
   const more = starters.filter((w) => d[w] && d[w].length > 1);
@@ -143,7 +143,6 @@ function facts(d) {
   out.topLetterCount = lSorted[0][1].toLocaleString("en-US");
   out.topLetterNext = join(lSorted.slice(1, 6).map((x) => x[0]));
   out.pluralCount = String(count((w) => w.endsWith("S") && !w.endsWith("SS")));
-  Object.assign(out, lastRepeat(d));
   return out;
 }
 
@@ -160,21 +159,3 @@ function azLists(d) {
   return { az, all };
 }
 
-function lastRepeat(d) {
-  const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  let best = null;
-  for (const [w, ps] of Object.entries(d)) {
-    if (ps.length < 2) continue;
-    const ds = ps.map((p) => p[1]).sort();
-    const last = ds[ds.length - 1], prev = ds[ds.length - 2];
-    if (!best || last > best.last) best = { w, last, prev };
-  }
-  if (!best) return {};
-  const days = Math.round((Date.parse(best.last) - Date.parse(best.prev)) / 86400000);
-  const [ly, lm, ld] = best.last.split("-").map(Number), [py, pm] = best.prev.split("-").map(Number);
-  return {
-    lastRepWord: best.w,
-    lastRepDate: M[lm - 1] + " " + ld + ", " + ly,
-    lastRepGap: days.toLocaleString("en-US") + " days after it first appeared (" + M[pm - 1] + " " + py + ")",
-  };
-}
