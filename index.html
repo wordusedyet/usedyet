@@ -147,6 +147,8 @@
   .share button:hover { border-color: var(--go); }
   .share button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   #shareMsg { display: block; font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 6px; padding-bottom: env(safe-area-inset-bottom); }
+  .motto { font-size: 15px; font-weight: 700; color: var(--ink); margin: 0 0 4px; }
+  .legal { margin: 14px 0 0; }
   .tip { font-size: 15px; color: var(--ink); line-height: 1.5; margin: 0 0 12px; }
   .tip a { color: var(--go); font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
   .tip a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
@@ -240,9 +242,10 @@
   </div>
 </main>
 <footer>
-  <p class="tip">Time-saving. Spoiler-free. If UsedYet saved your streak, please <a href="https://ko-fi.com/wordusedyet" target="_blank" rel="noopener">toss a coin in the jar</a>. THANK(S)!</p>
-  Not affiliated with the NYT, owner of Wordle.
+  <p class="motto">Time-saving. Spoiler-free.</p>
+  <p class="tip">If UsedYet saved your streak, please <a href="https://ko-fi.com/wordusedyet" target="_blank" rel="noopener">toss a coin in the jar</a>. THANK(S)!</p>
   <p class="share"><button id="shareBtn" type="button">Know a Wordle player? <span>Share UsedYet</span></button><span id="shareMsg" role="status" aria-live="polite"></span></p>
+  <p class="legal">Not affiliated with the NYT, owner of Wordle.</p>
 </footer>
 
 <script>
