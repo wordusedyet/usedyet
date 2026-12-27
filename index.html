@@ -339,21 +339,6 @@ function render() {
 }
 input.addEventListener("input", render);
 input.addEventListener("focus", drawSlots);
-
-// On phones, when the keyboard opens, scroll so "Today's Wordle", the letter box
-// and the result all sit above the keyboard.
-{
-  const label = document.querySelector(".today");
-  const fit = () => {
-    const vv = window.visualViewport;
-    if (!vv || document.activeElement !== input) return;
-    if (vv.height < window.innerHeight * 0.8 || matchMedia("(pointer: coarse)").matches) {
-      window.scrollTo({ top: label.getBoundingClientRect().top + window.scrollY - 8, behavior: "smooth" });
-    }
-  };
-  input.addEventListener("focus", () => setTimeout(fit, 350));
-  window.visualViewport?.addEventListener("resize", () => setTimeout(fit, 50));
-}
 input.addEventListener("click", drawSlots);
 
 function longDate(iso) {
