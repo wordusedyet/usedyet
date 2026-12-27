@@ -472,8 +472,8 @@ document.getElementById("toTop").addEventListener("click", () => {
     if (!DATA) { res.textContent = "Loading answers…"; return; }
     const hits = Object.keys(DATA).filter(w => pat.every((l, i) => !l || w[i] === l)).sort();
     res.innerHTML = hits.length
-      ? "<b>" + shown + "</b>: " + hits.length.toLocaleString("en-US") + " past answer" + (hits.length === 1 ? " matches" : "s match") + '. <span class="tapnote">Tap ' + (hits.length === 1 ? "it" : "any word") + " to see when it was used.</span>"
-      : "<b>" + shown + "</b>: no past answers match.";
+      ? hits.length.toLocaleString("en-US") + " past answer" + (hits.length === 1 ? " matches" : "s match") + '. <span class="tapnote">Tap ' + (hits.length === 1 ? "it" : "any word") + " to see when it was used.</span>"
+      : "No past answers match.";
     list.innerHTML = hits.map(w => '<a class="pick" href="/' + w.toLowerCase() + '/" data-w="' + w + '">' + w + (DATA[w].length > 1 ? "<sup>\u00d7" + DATA[w].length + "</sup>" : "") + "</a>").join("");
   };
   cells.forEach((c, i) => {
