@@ -32,7 +32,7 @@
   .top a.check { font-size: 14px; font-weight: 700; color: var(--go); text-underline-offset: 3px; }
   h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; }
   .answer { background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; }
-  .answer .big { font-size: 22px; font-weight: 800; color: var(--stop); display: flex; align-items: center; gap: 8px; }
+  .answer .big { font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .answer .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--stop); flex: none; }
   .answer p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .answer p b { color: var(--ink); }
@@ -71,9 +71,8 @@
 
   <h1>Was CLAMP a Wordle answer?</h1>
   <div class="answer">
-    <div class="big"><span class="dot"></span>Yes.</div>
-    <p><b>CLAMP</b> was the Wordle answer on Monday, Nov 17, 2025 (#1612).</p>
-    <p id="ago" data-last="2025-11-17"></p>
+    <div class="big"><span class="dot"></span>Yes <span id="ago" data-last="2025-11-17"></span></div>
+    <p><b>CLAMP</b> was the Wordle answer on Monday, Nov 17, 2025 (#1612)</p>
   </div>
 
   <h2>Could CLAMP be the answer again?</h2>
@@ -96,7 +95,7 @@
   const [y, m, d] = el.dataset.last.split("-").map(Number);
   const now = new Date();
   const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
-  el.textContent = days <= 0 ? "That's today." : days === 1 ? "That was yesterday." : "That was " + days.toLocaleString("en-US") + " days ago.";
+  el.textContent = "· Used " + (days <= 0 ? "today" : days === 1 ? "yesterday" : days.toLocaleString("en-US") + " days ago");
 }
 // Share button: phone share menu where available, otherwise copy the link.
 {

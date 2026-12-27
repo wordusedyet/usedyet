@@ -29,7 +29,7 @@ def build(WORD):
     when = " and ".join("%s (#%d)" % (nice(iso), n) for n, iso in plays)
     last_iso = plays[-1][1]
     times = "twice" if len(plays) == 2 else ("%d times" % len(plays) if len(plays) > 2 else "")
-    yes = "Yes, " + times + "." if times else "Yes."
+    yes = "Yes, " + times if times else "Yes"
     near = one_off(WORD)
     if times:
         title = "Was %s a Wordle answer? Yes, %s (latest %s, #%d) | UsedYet" % (WORD, times, nice(last_iso, False), plays[-1][0])
@@ -70,7 +70,7 @@ def build(WORD):
   .top a.check {{ font-size: 14px; font-weight: 700; color: var(--go); text-underline-offset: 3px; }}
   h1 {{ font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; }}
   .answer {{ background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; }}
-  .answer .big {{ font-size: 22px; font-weight: 800; color: var(--stop); display: flex; align-items: center; gap: 8px; }}
+  .answer .big {{ font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
   .answer .dot {{ width: 14px; height: 14px; border-radius: 50%; background: var(--stop); flex: none; }}
   .answer p {{ margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }}
   .answer p b {{ color: var(--ink); }}
@@ -109,9 +109,8 @@ def build(WORD):
 
   <h1>Was {WORD} a Wordle answer?</h1>
   <div class="answer">
-    <div class="big"><span class="dot"></span>{yes}</div>
-    <p><b>{WORD}</b> was the Wordle answer on {when}.</p>
-    <p id="ago" data-last="{last_iso}"></p>
+    <div class="big"><span class="dot"></span>{yes} <span id="ago" data-last="{last_iso}"></span></div>
+    <p><b>{WORD}</b> was the Wordle answer on {when}</p>
   </div>
 
   <h2>Could {WORD} be the answer again?</h2>
@@ -134,7 +133,7 @@ def build(WORD):
   const [y, m, d] = el.dataset.last.split("-").map(Number);
   const now = new Date();
   const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
-  el.textContent = days <= 0 ? "That's today." : days === 1 ? "That was yesterday." : "That was " + days.toLocaleString("en-US") + " days ago.";
+  el.textContent = "\u00b7 Used " + (days <= 0 ? "today" : days === 1 ? "yesterday" : days.toLocaleString("en-US") + " days ago");
 }}
 // Share button: phone share menu where available, otherwise copy the link.
 {{
