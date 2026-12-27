@@ -326,7 +326,7 @@ function render() {
     const ago = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.parse(lastIso)) / 86400000);
     const agoText = ago <= 0 ? "today" : ago === 1 ? "yesterday" : ago.toLocaleString("en-US") + " days ago";
     box.className = "result stop";
-    box.innerHTML = '<div class="big"><span class="dot"></span>Unlikely</div>' +
+    box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Very Unlikely" : "Unlikely") + "</div>" +
       '<div class="small"><b>' + w + "</b> was used on " + list + ".</div>" +
       '<div class="small">' + (plays.length > 1 ? "Last used " + agoText : agoText.charAt(0).toUpperCase() + agoText.slice(1)) + ".</div>";
   }
