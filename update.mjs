@@ -78,8 +78,7 @@ function renderPage(d) {
     recent: plays.slice(0, 10).map((p) =>
       `<li><b>${longDate(p.iso)} (#${p.n}):</b> <button class="pick" data-w="${p.w}">${p.w}</button></li>`).join(""),
     allLabel: `All past answers (${words.length.toLocaleString("en-US")})`,
-    all: words.map((w) =>
-      `<button class="pick" data-w="${w}">${w}${d[w].length > 1 ? `<sup>×${d[w].length}</sup>` : ""}</button>`).join(""),
+    ...azLists(d),
     count: words.length.toLocaleString("en-US"),
     repeats: String(words.filter((w) => d[w].length > 1).length),
     ...facts(d),
@@ -145,4 +144,17 @@ function facts(d) {
   out.topLetterNext = join(lSorted.slice(1, 6).map((x) => x[0]));
   out.pluralCount = String(count((w) => w.endsWith("S") && !w.endsWith("SS")));
   return out;
+}
+
+function azLists(d) {
+  const words = Object.keys(d).sort();
+  const groups = {};
+  for (const w of words) (groups[w[0]] ||= []).push(w);
+  const pick = (w) => '<button class="pick" data-w="' + w + '">' + w + (d[w].length > 1 ? "<sup>\u00d7" + d[w].length + "</sup>" : "") + "</button>";
+  const az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((l) => groups[l]
+    ? '<button class="jump" data-l="' + l + '">' + l + "</button>"
+    : '<span class="jump off">' + l + "</span>").join("");
+  const all = Object.keys(groups).sort().map((l) =>
+    '<h4 class="ltr" id="L-' + l + '">' + l + '</h4><p class="grp">' + groups[l].map(pick).join("") + "</p>").join("");
+  return { az, all };
 }
