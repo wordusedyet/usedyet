@@ -493,6 +493,11 @@ Promise.all([
     document.getElementById("through").textContent = fmt(latest);
     buildLists(d);
     window.updatePattern?.();
+    // usedyet.com/?w=crane opens with that word already checked
+    try {
+      const qw = new URLSearchParams(location.search).get("w");
+      if (qw) { input.value = qw; }
+    } catch {}
     render();
   })
   .catch(() => {
