@@ -38,6 +38,8 @@
   label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
   .today { margin-bottom: 10px; }
   .today-head { display: block; font-size: 15px; font-weight: 800; color: var(--go); }
+  .today-head a { color: var(--go); text-underline-offset: 3px; white-space: nowrap; }
+  .today-head a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
   .today-sub { display: block; font-size: 15px; color: var(--ink); margin-top: 2px; }
   input {
     width: 100%; font: inherit; font-size: 40px; font-weight: 700;
@@ -119,7 +121,7 @@
   <p class="tag">Type any word to see if it's been used, plus yesterday's answer and the full history.</p>
 
   <label for="w" class="today">
-    <span class="today-head" id="todayHead">Today's Wordle</span>
+    <span class="today-head"><span id="todayHead">Today's Wordle</span> · <a href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Play ↗</a></span>
     <span class="today-sub">Thinking of a guess? Check if it's been used before.</span>
   </label>
   <input id="w" maxlength="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="•••••" aria-describedby="result" autofocus>
@@ -173,7 +175,7 @@ function fmt(iso) { const [y,m,d] = iso.split("-").map(Number); return MONTHS[m-
   const now = new Date();
   const num = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2021, 5, 19)) / 86400000);
   document.getElementById("todayHead").textContent =
-    "Today's Wordle #" + num + " \u00b7 " + DAYS[now.getDay()] + ", " + MONTHS[now.getMonth()] + " " + now.getDate();
+    "Today's Wordle #" + num + " \u00b7 " + DAYS[now.getDay()].slice(0, 3) + ", " + MONTHS[now.getMonth()] + " " + now.getDate();
 }
 
 // Share button: phone share menu where available, otherwise copy the link.
