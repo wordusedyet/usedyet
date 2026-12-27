@@ -88,6 +88,8 @@
   .result.nope .dot { background: var(--muted); }
   .result .small b { color: var(--ink); }
   .result .again { margin-top: 8px; font-size: 13px; color: var(--muted); font-style: italic; }
+  .result .agoline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; }
+  .result .agoline .again { margin-top: 0; }
   .note { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 20px; }
   .note b { color: var(--ink); }
   .lists { margin-top: 22px; border-top: 1px solid var(--line); }
@@ -333,7 +335,8 @@ function render() {
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Very Unlikely" : "Unlikely") + "</div>" +
       '<div class="small"><b>' + w + "</b> was used on " + list + ".</div>" +
-      '<div class="small">' + (plays.length > 1 ? "Last used " + agoText : agoText.charAt(0).toUpperCase() + agoText.slice(1)) + ".</div>";
+      '<div class="small agoline"><span>' + (plays.length > 1 ? "Last used " + agoText : agoText.charAt(0).toUpperCase() + agoText.slice(1)) + '.</span><span class="again">Just keep typing.</span></div>';
+    return;
   }
   box.insertAdjacentHTML("beforeend", '<div class="again">Keep typing to check another word.</div>');
 }
