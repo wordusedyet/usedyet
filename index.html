@@ -207,7 +207,7 @@
       <summary><span>FAQ</span></summary>
       <div class="faq">
         <h3>Does Wordle repeat words?</h3>
-        <p>Yes. Since Feb 2, 2026, the New York Times has occasionally brought back past answers. <b id="repeats">35</b> words have been used twice so far, and most of them were first used back in 2021.</p>
+        <p>Yes. Since Feb 2, 2026, the New York Times has occasionally brought back past answers. <b id="repeats">35</b> words have been used twice so far, and most of them were first used back in 2021. The most recent repeat was <b id="lastRepWord">REACT</b> on <b id="lastRepDate">Dec 26, 2026</b>, <span id="lastRepGap">1,988 days after it first appeared (Jul 2021)</span>.</p>
         <h3>What was yesterday's Wordle answer?</h3>
         <p>Open <b>Past 10 days</b> above. The most recent answer is listed first.</p>
         <h3>How many Wordle answers have there been?</h3>
@@ -321,9 +321,14 @@ function render() {
       '<div class="small"><b>' + w + "</b> has never been a Wordle answer.</div>";
   } else {
     const list = plays.map(p => fmt(p[1]) + " (#" + p[0] + ")").join(" and ");
+    const lastIso = plays.map(p => p[1]).sort().pop();
+    const now = new Date();
+    const ago = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.parse(lastIso)) / 86400000);
+    const agoText = ago <= 0 ? "today" : ago === 1 ? "yesterday" : ago.toLocaleString("en-US") + " days ago";
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>Unlikely</div>' +
-      '<div class="small"><b>' + w + "</b> was used on " + list + ".</div>";
+      '<div class="small"><b>' + w + "</b> was used on " + list +
+      (plays.length > 1 ? ". Last used " + agoText + "." : ", " + agoText + ".") + "</div>";
   }
 }
 input.addEventListener("input", render);
@@ -384,6 +389,7 @@ function facts(d) {
   out.topLetterCount = lSorted[0][1].toLocaleString("en-US");
   out.topLetterNext = join(lSorted.slice(1, 6).map((x) => x[0]));
   out.pluralCount = String(count((w) => w.endsWith("S") && !w.endsWith("SS")));
+  Object.assign(out, lastRepeat(d));
   return out;
 }
 
@@ -398,6 +404,25 @@ function azLists(d) {
   const all = Object.keys(groups).sort().map((l) =>
     '<h4 class="ltr" id="L-' + l + '">' + l + '</h4><p class="grp">' + groups[l].map(pick).join("") + "</p>").join("");
   return { az, all };
+}
+
+function lastRepeat(d) {
+  const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let best = null;
+  for (const [w, ps] of Object.entries(d)) {
+    if (ps.length < 2) continue;
+    const ds = ps.map((p) => p[1]).sort();
+    const last = ds[ds.length - 1], prev = ds[ds.length - 2];
+    if (!best || last > best.last) best = { w, last, prev };
+  }
+  if (!best) return {};
+  const days = Math.round((Date.parse(best.last) - Date.parse(best.prev)) / 86400000);
+  const [ly, lm, ld] = best.last.split("-").map(Number), [py, pm] = best.prev.split("-").map(Number);
+  return {
+    lastRepWord: best.w,
+    lastRepDate: M[lm - 1] + " " + ld + ", " + ly,
+    lastRepGap: days.toLocaleString("en-US") + " days after it first appeared (" + M[pm - 1] + " " + py + ")",
+  };
 }
 
 function buildLists(d) {

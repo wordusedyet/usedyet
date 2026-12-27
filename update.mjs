@@ -143,6 +143,7 @@ function facts(d) {
   out.topLetterCount = lSorted[0][1].toLocaleString("en-US");
   out.topLetterNext = join(lSorted.slice(1, 6).map((x) => x[0]));
   out.pluralCount = String(count((w) => w.endsWith("S") && !w.endsWith("SS")));
+  Object.assign(out, lastRepeat(d));
   return out;
 }
 
@@ -157,4 +158,23 @@ function azLists(d) {
   const all = Object.keys(groups).sort().map((l) =>
     '<h4 class="ltr" id="L-' + l + '">' + l + '</h4><p class="grp">' + groups[l].map(pick).join("") + "</p>").join("");
   return { az, all };
+}
+
+function lastRepeat(d) {
+  const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let best = null;
+  for (const [w, ps] of Object.entries(d)) {
+    if (ps.length < 2) continue;
+    const ds = ps.map((p) => p[1]).sort();
+    const last = ds[ds.length - 1], prev = ds[ds.length - 2];
+    if (!best || last > best.last) best = { w, last, prev };
+  }
+  if (!best) return {};
+  const days = Math.round((Date.parse(best.last) - Date.parse(best.prev)) / 86400000);
+  const [ly, lm, ld] = best.last.split("-").map(Number), [py, pm] = best.prev.split("-").map(Number);
+  return {
+    lastRepWord: best.w,
+    lastRepDate: M[lm - 1] + " " + ld + ", " + ly,
+    lastRepGap: days.toLocaleString("en-US") + " days after it first appeared (" + M[pm - 1] + " " + py + ")",
+  };
 }
