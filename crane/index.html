@@ -50,9 +50,21 @@
   .days li { padding: 5px 0; font-size: 15px; color: var(--muted); }
   .days li a { color: var(--go); text-underline-offset: 3px; letter-spacing: 0.04em; }
   .days li.me { color: var(--ink); font-weight: 700; }
-  footer { width: 100%; max-width: 440px; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 32px; text-align: center; }
-  footer .tip { font-size: 15px; color: var(--ink); margin: 0 0 12px; }
-  footer .tip a { color: var(--go); font-weight: 700; }
+  .share { margin: 20px 0 0; }
+  .share button {
+    font: inherit; font-size: 15px; color: var(--ink); background: var(--card);
+    border: 2px solid var(--line); border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer;
+  }
+  .share button span { color: var(--go); font-weight: 700; }
+  .share button:hover { border-color: var(--go); }
+  .share button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #shareMsg { display: block; font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 6px; padding-bottom: env(safe-area-inset-bottom); }
+  .motto { font-size: 15px; font-weight: 400; color: var(--ink); margin: 0 0 4px; }
+  .legal { margin: 14px 0 0; }
+  .tip { font-size: 15px; color: var(--ink); line-height: 1.5; margin: 0 0 12px; }
+  .tip a { color: var(--go); font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+  .tip a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+  footer { width: 100%; max-width: 440px; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 28px; text-align: center; }
   .sample { font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 14px; }
 </style>
 </head>
@@ -79,8 +91,10 @@
   <a class="cta bottom" href="/">Check another word</a>
 </main>
 <footer>
+  <p class="motto">Time-saving. Spoiler-free.</p>
   <p class="tip">If UsedYet saved your streak, please <a href="https://ko-fi.com/wordusedyet" target="_blank" rel="noopener">toss a coin in the jar</a>. THANK(S)!</p>
-  Not affiliated with the NYT, owner of Wordle.
+  <p class="share"><button id="shareBtn" type="button">Know a Wordle player? <span>Share UsedYet</span></button><span id="shareMsg" role="status" aria-live="polite"></span></p>
+  <p class="legal">Not affiliated with the NYT, owner of Wordle.</p>
 </footer>
 <script>
 {
@@ -89,6 +103,21 @@
   const now = new Date();
   const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
   el.textContent = days <= 0 ? "That's today." : days === 1 ? "That was yesterday." : "That was " + days.toLocaleString("en-US") + " days ago.";
+}
+// Share button: phone share menu where available, otherwise copy the link.
+{
+  const url = "https://usedyet.com/";
+  const text = "Check if your Wordle guess has been used before:";
+  const msg = document.getElementById("shareMsg");
+  const say = (s) => { msg.textContent = s; clearTimeout(say.t); say.t = setTimeout(() => (msg.textContent = ""), 4000); };
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "UsedYet", text, url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); say("Link copied! Paste it anywhere."); }
+    catch { say("Copy this link: usedyet.com"); }
+  });
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "84f06d92c07e434ea5df443ca442bb3c"}'></script><!-- End Cloudflare Web Analytics -->
