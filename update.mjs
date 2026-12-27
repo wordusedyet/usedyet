@@ -117,17 +117,20 @@ function facts(d) {
   const out = {};
   const q = quickest(d);
   if (q) Object.assign(out, { quickWord: q.word, quickGap: q.gap, quickRange: q.range, soonDays: q.days.toLocaleString("en-US") + " days", soonWord: q.word });
-  const starters = ["CRANE", "SLATE", "AUDIO", "STARE", "RAISE", "ARISE", "CRATE", "TRACE", "ADIEU"];
-  const once = starters.filter((w) => d[w] && d[w].length === 1);
-  const more = starters.filter((w) => d[w] && d[w].length > 1);
-  const never = starters.filter((w) => !d[w]);
   const join = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-  let s = "";
-  if (once.length) s += join(once) + (once.length > 1 ? " have all been answers" : " has been an answer");
-  if (more.length) s += (s ? ", and " : "") + join(more) + " " + (more.length > 1 ? "have" : "has") + " been one twice";
-  s += ".";
-  if (never.length) s += " " + join(never) + " " + (never.length > 1 ? "have" : "has") + " never been the answer.";
-  out.starters = s;
+  // best starting words: familiar words (past answers) that uncover the most letters on average
+  {
+    const n = words.length, has = {}, at = [{}, {}, {}, {}, {}];
+    for (const w of words) { for (const ch of new Set(w)) has[ch] = (has[ch] || 0) + 1; [...w].forEach((ch, i) => (at[i][ch] = (at[i][ch] || 0) + 1)); }
+    const found = (w) => [...new Set(w)].reduce((s, ch) => s + (has[ch] || 0), 0) / n;
+    const spot = (w) => [...w].reduce((s, ch, i) => s + (at[i][ch] || 0), 0) / n;
+    const ranked = words.filter((w) => new Set(w).size === 5).map((w) => [w, found(w) + spot(w)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 10).map((x) => x[0]);
+    out.bestList = join(ranked);
+    out.bestTop = ranked[0];
+    out.bestFound = found(ranked[0]).toFixed(1);
+    out.bestSpot = spot(ranked[0]).toFixed(1);
+    out.adieuFound = found("ADIEU").toFixed(1);
+  }
   const count = (f) => words.filter(f).length;
   const first = {}; for (const w of words) first[w[0]] = (first[w[0]] || 0) + 1;
   const firstSorted = Object.entries(first).sort((a, b) => b[1] - a[1]);
