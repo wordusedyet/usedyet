@@ -97,6 +97,15 @@
   .faq p { font-size: 15px; line-height: 1.5; margin: 0 0 10px; color: var(--muted); }
   .faq b { color: var(--ink); }
   .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .share { margin: 0 0 14px; }
+  .share button {
+    font: inherit; font-size: 15px; color: var(--ink); background: var(--card);
+    border: 2px solid var(--line); border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer;
+  }
+  .share button span { color: var(--go); font-weight: 700; }
+  .share button:hover { border-color: var(--go); }
+  .share button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #shareMsg { display: block; font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 6px; }
   .tip { font-size: 15px; color: var(--ink); line-height: 1.5; margin: 0 0 18px; }
   .tip a { color: var(--go); font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
   .tip a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
@@ -146,6 +155,7 @@
   </div>
 </main>
 <footer>
+  <p class="share"><button id="shareBtn" type="button">Know a Wordle player? <span>Share UsedYet</span></button><span id="shareMsg" role="status" aria-live="polite"></span></p>
   <p class="tip">No ads. No pop-ups. No spoilers. If UsedYet saved your streak, <a href="https://ko-fi.com/wordusedyet" target="_blank" rel="noopener">toss a coin in the jar →</a></p>
   UsedYet is not affiliated with or endorsed by The New York Times.<br>
   Wordle is a trademark of The New York Times Company.
@@ -164,6 +174,22 @@ function fmt(iso) { const [y,m,d] = iso.split("-").map(Number); return MONTHS[m-
   const num = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2021, 5, 19)) / 86400000);
   document.getElementById("todayHead").textContent =
     "Today's Wordle #" + num + " \u00b7 " + DAYS[now.getDay()] + ", " + MONTHS[now.getMonth()] + " " + now.getDate();
+}
+
+// Share button: phone share menu where available, otherwise copy the link.
+{
+  const url = "https://usedyet.com/";
+  const text = "Check if your Wordle guess has been used before:";
+  const msg = document.getElementById("shareMsg");
+  const say = (s) => { msg.textContent = s; clearTimeout(say.t); say.t = setTimeout(() => (msg.textContent = ""), 4000); };
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "UsedYet", text, url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); say("Link copied! Paste it anywhere."); }
+    catch { say("Copy this link: usedyet.com"); }
+  });
 }
 
 const input = document.getElementById("w");
