@@ -335,7 +335,7 @@ function render() {
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Very Unlikely" : "Unlikely") + "</div>" +
       '<div class="small"><b>' + w + "</b> was used on " + list + ".</div>" +
-      '<div class="small agoline"><span>' + (plays.length > 1 ? "Last used " + agoText : agoText.charAt(0).toUpperCase() + agoText.slice(1)) + '.</span><span class="again">Just keep typing.</span></div>';
+      '<div class="small agoline"><span>' + (plays.length > 1 ? "Last used " + agoText : agoText.charAt(0).toUpperCase() + agoText.slice(1)) + '.</span><span class="again">Keep typing to check another word.</span></div>';
     return;
   }
   box.insertAdjacentHTML("beforeend", '<div class="again">Keep typing to check another word.</div>');
