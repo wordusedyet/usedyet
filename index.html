@@ -74,7 +74,7 @@
     transition: background .15s, border-color .15s;
   }
   .result .big { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-  .result .small { margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .result .small { margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--muted); }
   .result .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
   .result.idle .big { color: var(--muted); font-weight: 600; font-size: 16px; }
   .result.go { background: var(--go-bg); border-color: var(--go); }
@@ -87,9 +87,7 @@
   .result.nope .big { color: var(--muted); }
   .result.nope .dot { background: var(--muted); }
   .result .small b { color: var(--ink); }
-  .result .again { margin-top: 8px; font-size: 13px; color: var(--muted); font-style: italic; }
-  .result .agoline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; }
-  .result .agoline .again { margin-top: 0; }
+  .result .again { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--muted); font-style: italic; }
   .note { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 20px; }
   .note b { color: var(--ink); }
   .lists { margin-top: 22px; border-top: 1px solid var(--line); }
@@ -335,8 +333,7 @@ function render() {
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Very Unlikely" : "Unlikely") + "</div>" +
       '<div class="small"><b>' + w + "</b> was used on " + list + ".</div>" +
-      '<div class="small agoline"><span>' + (plays.length > 1 ? "Last used " + agoText : agoText.charAt(0).toUpperCase() + agoText.slice(1)) + '.</span><span class="again">Keep typing to check another word.</span></div>';
-    return;
+      '<div class="small">' + (plays.length > 1 ? "Last used " + agoText : (ago <= 0 ? "That's today" : "That was " + agoText)) + ".</div>";
   }
   box.insertAdjacentHTML("beforeend", '<div class="again">Keep typing to check another word.</div>');
 }
