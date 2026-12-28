@@ -95,7 +95,7 @@ def build(WORD):
   .motto {{ font-size: 15px; font-weight: 400; color: var(--ink); margin: 0 0 4px; }}
   .legal {{ margin: 14px 0 0; }}
   .tip {{ font-size: 15px; color: var(--ink); line-height: 1.5; margin: 0 0 12px; }}
-  .tip a {{ color: var(--go); font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }}
+  .tip a {{ color: var(--go); font-weight: 400; text-underline-offset: 3px; white-space: nowrap; }}
   .tip a:focus-visible {{ outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }}
   footer {{ width: 100%; max-width: 440px; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 28px; text-align: center; }}
 </style>
