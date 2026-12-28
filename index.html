@@ -347,7 +347,7 @@ function render() {
       '<span class="bigsub">\u00b7 ' + agoHead + "</span></div>" +
       '<div class="small"><b>' + w + "</b> was used on " + list + "</div>";
   }
-  box.insertAdjacentHTML("beforeend", '<div class="again">Keep typing to check another word</div>');
+  box.insertAdjacentHTML("beforeend", '<div class="again">Start typing your next guess. No need to clear.</div>');
 }
 input.addEventListener("input", render);
 input.addEventListener("focus", drawSlots);
