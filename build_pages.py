@@ -55,7 +55,7 @@ def build(WORD):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="https://usedyet.com/og-image.png?v=2">
+<meta property="og:image" content="https://usedyet.com/og-image.png?v=3">
 <meta property="og:url" content="https://usedyet.com/{WORD.lower()}/">
 <style>
   :root {{ color-scheme: dark;
