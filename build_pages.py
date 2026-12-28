@@ -157,7 +157,7 @@ def build(WORD):
   }});
 }}
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "84f06d92c07e434ea5df443ca442bb3c"}}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "84f06d92c07e434ea5df443ca442bb3c"}}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 """
