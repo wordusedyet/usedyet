@@ -5,6 +5,10 @@ import json, os, datetime as dt, html
 ROOT = os.path.dirname(os.path.abspath(__file__))
 d = json.load(open(os.path.join(ROOT, "answers.json")))
 
+def num(iso):
+    x = dt.date.fromisoformat(iso)
+    return "%d/%d/%d" % (x.month, x.day, x.year)
+
 def nice(iso, weekday=True):
     x = dt.date.fromisoformat(iso)
     s = x.strftime("%b ") + str(x.day) + x.strftime(", %Y")
@@ -27,6 +31,7 @@ def link(w):
 def build(WORD):
     plays = sorted(d[WORD], key=lambda p: p[1])
     when = " and ".join("%s (#%d)" % (nice(iso), n) for n, iso in plays)
+    when_num = " and ".join("%s (#%d)" % (num(iso), n) for n, iso in plays)
     last_iso = plays[-1][1]
     times = "twice" if len(plays) == 2 else ("%d times" % len(plays) if len(plays) > 2 else "")
     yes = "Yes, " + times if times else "Yes"
@@ -111,7 +116,7 @@ def build(WORD):
   <h1>Was {WORD} a Wordle answer?</h1>
   <div class="answer">
     <div class="big"><span class="dot"></span>{yes} <span id="ago" data-last="{last_iso}"></span></div>
-    <p><b>{WORD}</b> was the Wordle answer on {when}</p>
+    <p><b>{WORD}</b> was the Wordle answer on {when_num}</p>
   </div>
 
   <h2>Could {WORD} be the answer again?</h2>
