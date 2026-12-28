@@ -176,7 +176,7 @@
 
   <label for="w" class="today">
     <span class="today-head"><span id="todayHead">Today's Wordle</span> · <a href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Play ↗</a></span>
-    <span class="today-sub">Type your guess here:</span>
+    <span class="today-sub">Type your guesses here. No need to clear.</span>
   </label>
   <div class="entry">
     <input id="w" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="result" autofocus>
@@ -350,7 +350,6 @@ function render() {
       '<span class="bigsub">\u00b7 ' + agoHead + "</span></div>" +
       '<div class="small"><b>' + w + "</b> was used on " + list + "</div>";
   }
-  box.insertAdjacentHTML("beforeend", '<div class="again">Start typing your next guess. No need to clear.</div>');
 }
 input.addEventListener("input", render);
 input.addEventListener("focus", drawSlots);
