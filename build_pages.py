@@ -108,11 +108,11 @@ def build(WORD):
     padding: max(20px, env(safe-area-inset-top)) 20px 24px; min-height: 100dvh; }}
   main {{ width: 100%; max-width: 440px; flex: 1; }}
   .top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }}
-  .logo {{ font-size: 24px; font-weight: 800; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }}
+  .logo {{ font-size: 28px; font-weight: 800; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }}
   .logo span {{ color: var(--go); }}
   .top a.check {{ font-size: 13px; font-weight: 700; color: light-dark(#ffffff,#0b1f17); background: var(--go); text-decoration: none; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }}
   .top a.check:focus-visible, .cta:focus-visible {{ outline: 2px solid var(--ink); outline-offset: 2px; }}
-  h1 {{ font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 20px; }}
+  h1 {{ font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 20px; }}
   .answer + h2 {{ margin-top: 20px; }}
   .answer {{ background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; }}
   .answer .big {{ font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
