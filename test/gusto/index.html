@@ -82,7 +82,8 @@
   .legal { margin: 14px 0 0; }
   .addhome { display: inline-block; margin: 2px 0 6px; font-size: 14px; line-height: 1.45; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 10px 18px; }
   .addhome .q, .addhome .how { display: block; white-space: nowrap; }
-  .addhome .q { color: var(--muted); }
+  .addhome .q { color: var(--go); font-weight: 700; font-size: 16px; }
+  .addhome .how { color: var(--muted); }
   .addhome[hidden] { display: none; }
   .addhome .goal { color: var(--go); font-weight: 700; }
   @media (max-width: 389px) { .addhome { font-size: 13px; padding: 9px 13px; } }
@@ -150,11 +151,9 @@
   const android = /Android/.test(ua);
   const mac = /Mac/.test(navigator.platform);
   if (!standalone) {
-    const lead = ios ? "Hit ☰ → Share → " : android ? "Hit ⋮ → " : "Press " + (mac ? "⌘+D" : "Ctrl+D") + " to ";
     const q = document.createElement("span"); q.className = "q"; q.textContent = "Play daily?";
     const how = document.createElement("span"); how.className = "how";
-    const g = document.createElement("span"); g.className = "goal"; g.textContent = ios || android ? "Add to Home Screen" : "bookmark UsedYet";
-    how.append(lead, g);
+    how.textContent = ios ? "Click Share and Add us to your Home Screen!" : android ? "Tap ⋮ and Add us to your Home Screen!" : "Press " + (mac ? "⌘+D" : "Ctrl+D") + " to bookmark us!";
     wrap.replaceChildren(q, how);
     wrap.hidden = false;
   }
