@@ -342,16 +342,13 @@ function render() {
     box.innerHTML = '<div class="big"><span class="dot"></span>Try it!</div>' +
       '<div class="small"><b>' + w + "</b> has never been a Wordle answer</div>";
   } else {
-    const list = plays.map(p => num(p[1]) + " (#" + p[0] + ")").join(" and ");
-    const lastIso = plays.map(p => p[1]).sort().pop();
     const now = new Date();
-    const ago = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.parse(lastIso)) / 86400000);
-    const agoText = ago <= 0 ? "today" : ago === 1 ? "yesterday" : ago.toLocaleString("en-US") + " days ago";
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const agoOf = (iso) => { const n = Math.round((today - Date.parse(iso)) / 86400000); return n <= 0 ? "today" : n === 1 ? "yesterday" : n.toLocaleString("en-US") + " days ago"; };
+    const list = plays.slice().sort((a, b) => (a[1] < b[1] ? 1 : -1)).map(p => agoOf(p[1]) + " on " + num(p[1]) + " (#" + p[0] + ")").join(" and ");
     box.className = "result stop";
-    const agoHead = "Used " + agoText;
-    box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Very Unlikely" : "Unlikely") +
-      '<span class="bigsub">\u00b7 ' + agoHead + "</span></div>" +
-      '<div class="small"><b>' + w + "</b> was used on " + list + "</div>";
+    box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Very Unlikely" : "Unlikely") + "</div>" +
+      '<div class="small"><b>' + w + "</b> was used " + list + "</div>";
   }
 }
 input.addEventListener("input", render);
