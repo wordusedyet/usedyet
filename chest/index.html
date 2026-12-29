@@ -31,7 +31,8 @@
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
   .logo { font-size: 20px; font-weight: 800; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
   .logo span { color: var(--go); }
-  .top a.check { font-size: 14px; font-weight: 700; color: var(--go); text-underline-offset: 3px; }
+  .top a.check { font-size: 14px; font-weight: 700; color: light-dark(#ffffff,#0b1f17); background: var(--go); text-decoration: none; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+  .top a.check:focus-visible, .cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; }
   .answer { background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; }
   .answer .big { font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -78,7 +79,7 @@
 <main>
   <div class="top">
     <a class="logo" href="/">Used<span>Yet</span>?</a>
-    <a class="check" href="/">Check another word →</a>
+    <a class="check" href="/">Check another word</a>
   </div>
 
   <h1>Has CHEST been a Wordle answer?</h1>
