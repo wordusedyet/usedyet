@@ -149,6 +149,7 @@ def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
   :root, :root[data-theme=light], :root[data-theme=dark] {{ color-scheme: dark; }}
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; }}
+  html {{ scrollbar-gutter: stable; }}
   body {{ font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
     background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center;
     padding: max(12px, env(safe-area-inset-top)) 20px 24px; min-height: 100dvh; }}
