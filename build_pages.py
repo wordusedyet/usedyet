@@ -125,10 +125,10 @@ def build(WORD):
   .defs li {{ margin: 0 0 4px; }}
   .defs i {{ color: var(--ink); font-style: italic; margin-right: 2px; }}
   .note b {{ color: var(--ink); }}
-  .daynav {{ display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 10px; font-size: 14px; }}
+  .daynav {{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 10px; font-size: 14px; color: var(--muted); }}
   .daynav a {{ color: var(--muted); font-weight: 400; text-underline-offset: 3px; }}
   .daynav a:hover {{ color: var(--ink); }}
-  .daynav .next {{ margin-left: auto; }}
+  .daynav .prev + .next::before {{ content: "\u00b7"; margin-right: 10px; color: var(--muted); display: inline-block; }}
   .credit {{ font-size: 12px; color: var(--muted); margin: 0 0 6px; }}
   .credit a {{ color: var(--muted); text-underline-offset: 2px; }}
   .note {{ font-size: 14px; color: var(--muted); margin: 0 0 6px; line-height: 1.45; }}
