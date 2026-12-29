@@ -38,6 +38,9 @@
   .answer { background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; text-align: center; }
   .answer .big { font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
   .answer .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--stop); flex: none; }
+  .answer.go { background: var(--go-bg); border-color: var(--go); }
+  .answer.go .big { color: var(--go); }
+  .answer.go .dot { background: var(--go); }
   .answer p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .answer p b { color: inherit; font-weight: inherit; }
   .cta { display: block; text-align: center; margin: 22px 0 4px; padding: 13px 16px; border-radius: 999px;
@@ -114,6 +117,7 @@
 <script>
 {
   const el = document.getElementById("used");
+  if (el) {
   const now = new Date();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const daysSince = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Math.round((today - Date.UTC(y, m - 1, d)) / 86400000); };
@@ -125,6 +129,7 @@
   el.replaceChildren(b, " showed up " + plays.map(([iso, n]) => agoOf(daysSince(iso)) + " on " + num(iso) + " (#" + n + ")").join(" and "));
   const since = document.getElementById("since");
   if (since && days > 0) since.textContent = "It's been " + days.toLocaleString("en-US") + (days === 1 ? " day" : " days") + " since " + since.dataset.word + " was last used, and the soonest any word has returned is " + since.dataset.soon + " days.";
+  }
 }
 // Share button: phone share menu where available, otherwise copy the link.
 {

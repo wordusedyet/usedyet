@@ -37,8 +37,47 @@ def link(w):
     rep = "<sup>\u00d7%d</sup>" % len(d[w]) if len(d[w]) > 1 else ""
     return '<a class="pick" href="/%s/">%s%s</a>' % (w.lower(), w, rep)
 
+def meaning_of(WORD):
+    entry = defs.get(WORD)
+    if entry and entry.get("defs"):
+        lead = ('<p class="note">%s is a form of <b>%s</b>.</p>' % (WORD, entry["base"])) if entry.get("base") else ""
+        items = "".join('<li><i>%s</i> %s</li>' % (esc(pos), esc(txt)) for pos, txt in entry["defs"])
+        meaning = ('\n  <h2>What does %s mean?</h2>\n  %s<ul class="defs">%s</ul>\n  <p class="credit">Definitions from <a href="/WORDNET-LICENSE.txt">WordNet 3.0</a></p>' % (WORD, lead, items))
+        meaning_txt = "; ".join(txt for pos, txt in entry["defs"])
+    else:
+        meaning, meaning_txt = "", ""
+    return meaning, meaning_txt
+
+# familiar words that have never been an answer get their own page too (list made by hand-checked script)
+upath = os.path.join(ROOT, "unused_pages.txt")
+unused = [w.strip().upper() for w in open(upath)] if os.path.exists(upath) else []
+unused = [w for w in unused if len(w) == 5 and w not in d]
+
+def build_unused(WORD):
+    near = one_off(WORD)
+    title = "Has %s been a Wordle answer? No, not yet | UsedYet" % WORD
+    desc = "No, %s has never been a Wordle answer. See what %s means, past answers one letter off, and check any other word." % (WORD, WORD)
+    meaning, meaning_txt = meaning_of(WORD)
+    qa = [{"@type": "Question", "name": "Has %s been a Wordle answer?" % WORD,
+           "acceptedAnswer": {"@type": "Answer", "text": "No. %s has never been a Wordle answer." % WORD}}]
+    if meaning_txt:
+        qa.append({"@type": "Question", "name": "What does %s mean?" % WORD,
+                   "acceptedAnswer": {"@type": "Answer", "text": meaning_txt}})
+    answer_html = f'''  <div class="answer go">
+    <div class="big"><span class="dot"></span>Not used, try it!</div>
+    <p><b>{WORD}</b> has never been a Wordle answer</p>
+  </div>'''
+    body_html = f'''
+  <h2>Could {WORD} be a Wordle answer?</h2>
+  <p class="note">It could be. Wordle accepts {WORD} as a guess, and it hasn't been the answer yet, so it's worth a try.</p>
+'''
+    return page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near)
+
 def build(WORD):
-    plays = sorted(d[WORD], key=lambda p: p[1])
+    used = WORD in d
+    plays = sorted(d[WORD], key=lambda p: p[1]) if used else []
+    if not used:
+        return build_unused(WORD)
     when = " and ".join("%s (#%d)" % (nice(iso), n) for n, iso in plays)
     when_num = " and ".join("%s (#%d)" % (num(iso), n) for n, iso in plays)
     plays_attr = ",".join("%s|%d" % (iso, n) for n, iso in plays)
@@ -51,15 +90,7 @@ def build(WORD):
     else:
         title = "Has %s been a Wordle answer? Yes, %s (#%d) | UsedYet" % (WORD, nice(plays[0][1], False), plays[0][0])
     desc = "Yes, %s was the Wordle answer on %s. See what %s means, how long ago it was used, and check any other word." % (WORD, when, WORD)
-    entry = defs.get(WORD)
-    # what it means
-    if entry and entry.get("defs"):
-        lead = ('<p class="note">%s is a form of <b>%s</b>.</p>' % (WORD, entry["base"])) if entry.get("base") else ""
-        items = "".join('<li><i>%s</i> %s</li>' % (esc(pos), esc(txt)) for pos, txt in entry["defs"])
-        meaning = ('\n  <h2>What does %s mean?</h2>\n  %s<ul class="defs">%s</ul>\n  <p class="credit">Definitions from <a href="/WORDNET-LICENSE.txt">WordNet 3.0</a></p>' % (WORD, lead, items))
-        meaning_txt = "; ".join(txt for pos, txt in entry["defs"])
-    else:
-        meaning, meaning_txt = "", ""
+    meaning, meaning_txt = meaning_of(WORD)
     # when it was used, with links to the answers either side (words not shown)
     facts = []
     for n, iso in plays:
@@ -77,6 +108,20 @@ def build(WORD):
     if meaning_txt:
         qa.append({"@type": "Question", "name": "What does %s mean?" % WORD,
                    "acceptedAnswer": {"@type": "Answer", "text": meaning_txt}})
+    answer_html = f'''  <div class="answer">
+    <div class="big"><span class="dot"></span>{yes}</div>
+    <p id="used" data-word="{WORD}" data-plays="{plays_attr}" data-last="{last_iso}"><b>{WORD}</b> was the Wordle answer on {when_num}</p>
+  </div>'''
+    body_html = f'''
+  <h2>Could {WORD} be the answer again?</h2>
+  <p class="note">It's possible but unlikely. Since February 2026 the New York Times has occasionally brought back old answers. <span id="since" data-word="{WORD}" data-soon="{soonest}">The soonest any word has returned is {soonest} days.</span></p>
+
+  <h2>{WORD} in Wordle</h2>
+  <div class="facts">{facts_html}</div>
+'''
+    return page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near)
+
+def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
     ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}, ensure_ascii=False).replace("</", "<\\/")
     page = f"""<!DOCTYPE html>
 <html lang="en">
@@ -118,6 +163,9 @@ def build(WORD):
   .answer {{ background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; text-align: center; }}
   .answer .big {{ font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }}
   .answer .dot {{ width: 14px; height: 14px; border-radius: 50%; background: var(--stop); flex: none; }}
+  .answer.go {{ background: var(--go-bg); border-color: var(--go); }}
+  .answer.go .big {{ color: var(--go); }}
+  .answer.go .dot {{ background: var(--go); }}
   .answer p {{ margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }}
   .answer p b {{ color: inherit; font-weight: inherit; }}
   .cta {{ display: block; text-align: center; margin: 22px 0 4px; padding: 13px 16px; border-radius: 999px;
@@ -164,18 +212,9 @@ def build(WORD):
   </div>
 
   <h1>Has {WORD} been a Wordle answer?</h1>
-  <div class="answer">
-    <div class="big"><span class="dot"></span>{yes}</div>
-    <p id="used" data-word="{WORD}" data-plays="{plays_attr}" data-last="{last_iso}"><b>{WORD}</b> was the Wordle answer on {when_num}</p>
-  </div>
+{answer_html}
 {meaning}
-
-  <h2>Could {WORD} be the answer again?</h2>
-  <p class="note">It's possible but unlikely. Since February 2026 the New York Times has occasionally brought back old answers. <span id="since" data-word="{WORD}" data-soon="{soonest}">The soonest any word has returned is {soonest} days.</span></p>
-
-  <h2>{WORD} in Wordle</h2>
-  <div class="facts">{facts_html}</div>
-
+{body_html}
 
   <h2>Past answers one letter off</h2>
   <p class="note">{"These past answers differ from " + WORD + " by a single letter." if near else "No past answers are one letter off from " + WORD + "."}</p>
@@ -191,6 +230,7 @@ def build(WORD):
 <script>
 {{
   const el = document.getElementById("used");
+  if (el) {{
   const now = new Date();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const daysSince = (iso) => {{ const [y, m, d] = iso.split("-").map(Number); return Math.round((today - Date.UTC(y, m - 1, d)) / 86400000); }};
@@ -202,6 +242,7 @@ def build(WORD):
   el.replaceChildren(b, " showed up " + plays.map(([iso, n]) => agoOf(daysSince(iso)) + " on " + num(iso) + " (#" + n + ")").join(" and "));
   const since = document.getElementById("since");
   if (since && days > 0) since.textContent = "It's been " + days.toLocaleString("en-US") + (days === 1 ? " day" : " days") + " since " + since.dataset.word + " was last used, and the soonest any word has returned is " + since.dataset.soon + " days.";
+  }}
 }}
 // Share button: phone share menu where available, otherwise copy the link.
 {{
@@ -238,7 +279,8 @@ old_mod = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", open(
 today = dt.date.today().isoformat()
 mods = {}
 changed = 0
-for w in sorted(d):
+pages = sorted(set(d) | set(unused))
+for w in pages:
     u = "https://usedyet.com/%s/" % w.lower()
     if build(w):
         changed += 1; mods[u] = today
@@ -246,9 +288,9 @@ for w in sorted(d):
         mods[u] = old_mod.get(u, today)
 mods["https://usedyet.com/"] = today
 
-urls = ["https://usedyet.com/"] + ["https://usedyet.com/%s/" % w.lower() for w in sorted(d)]
+urls = ["https://usedyet.com/"] + ["https://usedyet.com/%s/" % w.lower() for w in pages]
 sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sitemap += "".join("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (u, mods[u]) for u in urls)
 sitemap += "</urlset>\n"
 open(os.path.join(ROOT, "sitemap.xml"), "w").write(sitemap)
-print("word pages: %d total, %d written; sitemap: %d urls; soonest repeat: %s days" % (len(d), changed, len(urls), soonest))
+print("word pages: %d total (%d never used), %d written; sitemap: %d urls; soonest repeat: %s days" % (len(pages), len(unused), changed, len(urls), soonest))
