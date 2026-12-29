@@ -156,7 +156,7 @@ def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
   html, body {{ margin: 0; }}
   html {{ scrollbar-gutter: stable; }}
   /* opened from the home screen: keep the logo clear of the status bar */
-  @media (display-mode: standalone) {{ body {{ padding-top: calc(env(safe-area-inset-top) + 44px); }} }}
+  @media (display-mode: standalone) {{ html body {{ padding-top: calc(env(safe-area-inset-top) + 44px); }} }}
   body {{ font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
     background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center;
     padding: max(12px, env(safe-area-inset-top)) 20px 24px; min-height: 100dvh; }}
