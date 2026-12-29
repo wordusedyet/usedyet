@@ -41,9 +41,10 @@ def build(WORD):
     plays = sorted(d[WORD], key=lambda p: p[1])
     when = " and ".join("%s (#%d)" % (nice(iso), n) for n, iso in plays)
     when_num = " and ".join("%s (#%d)" % (num(iso), n) for n, iso in plays)
+    plays_attr = ",".join("%s|%d" % (iso, n) for n, iso in plays)
     last_iso = plays[-1][1]
     times = "twice" if len(plays) == 2 else ("%d times" % len(plays) if len(plays) > 2 else "")
-    yes = "Yes, " + times if times else "Yes"
+    yes = "Yes, used " + times if times else "Yes, used"
     near = one_off(WORD)
     if times:
         title = "Has %s been a Wordle answer? Yes, %s (latest %s, #%d) | UsedYet" % (WORD, times, nice(last_iso, False), plays[-1][0])
@@ -114,8 +115,8 @@ def build(WORD):
   .top a.check:focus-visible, .cta:focus-visible {{ outline: 2px solid var(--ink); outline-offset: 2px; }}
   h1 {{ font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 20px; }}
   .answer + h2 {{ margin-top: 20px; }}
-  .answer {{ background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; }}
-  .answer .big {{ font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
+  .answer {{ background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; text-align: center; }}
+  .answer .big {{ font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }}
   .answer .dot {{ width: 14px; height: 14px; border-radius: 50%; background: var(--stop); flex: none; }}
   .answer p {{ margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }}
   .answer p b {{ color: inherit; font-weight: inherit; }}
@@ -164,8 +165,8 @@ def build(WORD):
 
   <h1>Has {WORD} been a Wordle answer?</h1>
   <div class="answer">
-    <div class="big"><span class="dot"></span>{yes} <span id="ago" data-last="{last_iso}"></span></div>
-    <p><b>{WORD}</b> was the Wordle answer on {when_num}</p>
+    <div class="big"><span class="dot"></span>{yes}</div>
+    <p id="used" data-word="{WORD}" data-plays="{plays_attr}" data-last="{last_iso}"><b>{WORD}</b> was the Wordle answer on {when_num}</p>
   </div>
 {meaning}
 
@@ -189,11 +190,16 @@ def build(WORD):
 </footer>
 <script>
 {{
-  const el = document.getElementById("ago");
-  const [y, m, d] = el.dataset.last.split("-").map(Number);
+  const el = document.getElementById("used");
   const now = new Date();
-  const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
-  el.textContent = "\u00b7 Used " + (days <= 0 ? "today" : days === 1 ? "yesterday" : days.toLocaleString("en-US") + " days ago");
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysSince = (iso) => {{ const [y, m, d] = iso.split("-").map(Number); return Math.round((today - Date.UTC(y, m - 1, d)) / 86400000); }};
+  const agoOf = (n) => n <= 0 ? "today" : n === 1 ? "yesterday" : n.toLocaleString("en-US") + " days ago";
+  const num = (iso) => {{ const [y, m, d] = iso.split("-").map(Number); return m + "/" + d + "/" + y; }};
+  const plays = el.dataset.plays.split(",").map((s) => s.split("|")).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const days = daysSince(el.dataset.last);
+  const b = document.createElement("b"); b.textContent = el.dataset.word;
+  el.replaceChildren(b, " was used " + plays.map(([iso, n]) => agoOf(daysSince(iso)) + " on " + num(iso) + " (#" + n + ")").join(" and "));
   const since = document.getElementById("since");
   if (since && days > 0) since.textContent = "It's been " + days.toLocaleString("en-US") + (days === 1 ? " day" : " days") + " since " + since.dataset.word + " was last used, and the soonest any word has returned is " + since.dataset.soon + " days.";
 }}

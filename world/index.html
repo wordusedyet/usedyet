@@ -35,8 +35,8 @@
   .top a.check:focus-visible, .cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   h1 { font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 20px; }
   .answer + h2 { margin-top: 20px; }
-  .answer { background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; }
-  .answer .big { font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .answer { background: var(--stop-bg); border: 2px solid var(--stop); border-radius: 14px; padding: 14px 16px; text-align: center; }
+  .answer .big { font-size: clamp(15px, 4.4vw, 19px); font-weight: 800; color: var(--stop); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
   .answer .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--stop); flex: none; }
   .answer p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .answer p b { color: inherit; font-weight: inherit; }
@@ -85,8 +85,8 @@
 
   <h1>Has WORLD been a Wordle answer?</h1>
   <div class="answer">
-    <div class="big"><span class="dot"></span>Yes <span id="ago" data-last="2021-10-29"></span></div>
-    <p><b>WORLD</b> was the Wordle answer on 10/29/2021 (#132)</p>
+    <div class="big"><span class="dot"></span>Yes, used</div>
+    <p id="used" data-word="WORLD" data-plays="2021-10-29|132" data-last="2021-10-29"><b>WORLD</b> was the Wordle answer on 10/29/2021 (#132)</p>
   </div>
 
   <h2>What does WORLD mean?</h2>
@@ -113,11 +113,16 @@
 </footer>
 <script>
 {
-  const el = document.getElementById("ago");
-  const [y, m, d] = el.dataset.last.split("-").map(Number);
+  const el = document.getElementById("used");
   const now = new Date();
-  const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
-  el.textContent = "· Used " + (days <= 0 ? "today" : days === 1 ? "yesterday" : days.toLocaleString("en-US") + " days ago");
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysSince = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Math.round((today - Date.UTC(y, m - 1, d)) / 86400000); };
+  const agoOf = (n) => n <= 0 ? "today" : n === 1 ? "yesterday" : n.toLocaleString("en-US") + " days ago";
+  const num = (iso) => { const [y, m, d] = iso.split("-").map(Number); return m + "/" + d + "/" + y; };
+  const plays = el.dataset.plays.split(",").map((s) => s.split("|")).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const days = daysSince(el.dataset.last);
+  const b = document.createElement("b"); b.textContent = el.dataset.word;
+  el.replaceChildren(b, " was used " + plays.map(([iso, n]) => agoOf(daysSince(iso)) + " on " + num(iso) + " (#" + n + ")").join(" and "));
   const since = document.getElementById("since");
   if (since && days > 0) since.textContent = "It's been " + days.toLocaleString("en-US") + (days === 1 ? " day" : " days") + " since " + since.dataset.word + " was last used, and the soonest any word has returned is " + since.dataset.soon + " days.";
 }
