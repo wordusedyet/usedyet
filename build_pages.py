@@ -42,7 +42,7 @@ def meaning_of(WORD):
     if entry and entry.get("defs"):
         lead = ('<p class="note">%s is a form of <b>%s</b>.</p>' % (WORD, entry["base"])) if entry.get("base") else ""
         items = "".join('<li><i>%s</i> %s</li>' % (esc(pos), esc(txt)) for pos, txt in entry["defs"])
-        meaning = ('\n  <h2>What does %s mean?</h2>\n  %s<ul class="defs">%s</ul>\n  <p class="credit">Definitions from <a href="/WORDNET-LICENSE.txt">WordNet 3.0</a></p>' % (WORD, lead, items))
+        meaning = ('\n  <h2>What does %s mean?</h2>\n  %s<ul class="defs">%s</ul>\n  <p class="credit">Definitions from <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet 3.0</a></p>' % (WORD, lead, items))
         meaning_txt = "; ".join(txt for pos, txt in entry["defs"])
     else:
         meaning, meaning_txt = "", ""
