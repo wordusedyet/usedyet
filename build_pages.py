@@ -168,7 +168,7 @@ def build(WORD):
 {meaning}
 
   <h2>Could {WORD} be the answer again?</h2>
-  <p class="note">It's possible but unlikely. Since February 2026 the New York Times has occasionally brought back old answers. The soonest any word has returned is {soonest} days.<span id="since" data-word="{WORD}"></span></p>
+  <p class="note">It's possible but unlikely. Since February 2026 the New York Times has occasionally brought back old answers. <span id="since" data-word="{WORD}" data-soon="{soonest}">The soonest any word has returned is {soonest} days.</span></p>
 
   <h2>{WORD} in Wordle</h2>
   <div class="facts">{facts_html}</div>
@@ -193,7 +193,7 @@ def build(WORD):
   const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
   el.textContent = "\u00b7 Used " + (days <= 0 ? "today" : days === 1 ? "yesterday" : days.toLocaleString("en-US") + " days ago");
   const since = document.getElementById("since");
-  if (since && days > 0) since.textContent = " It's been " + days.toLocaleString("en-US") + (days === 1 ? " day" : " days") + " since " + since.dataset.word + " was last used.";
+  if (since && days > 0) since.textContent = "It's been " + days.toLocaleString("en-US") + (days === 1 ? " day" : " days") + " since " + since.dataset.word + " was last used, and the soonest any word has returned is " + since.dataset.soon + " days.";
 }}
 // Share button: phone share menu where available, otherwise copy the link.
 {{
