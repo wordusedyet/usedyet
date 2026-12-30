@@ -349,7 +349,7 @@ function render() {
       '<div class="small">Wordle won\'t accept <b>' + w + "</b> as a guess</div>";
   } else if (!plays) {
     box.className = "result go";
-    box.innerHTML = '<div class="big"><span class="dot"></span>Try it!</div>' +
+    box.innerHTML = '<div class="big"><span class="dot"></span>Not used, try it!</div>' +
       '<div class="small"><b>' + w + "</b> has never been a Wordle answer</div>";
   } else {
     const now = new Date();
