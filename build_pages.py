@@ -142,7 +142,7 @@ def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="https://usedyet.com/og-image.png?v=3">
+<meta property="og:image" content="https://usedyet.com/og-image.png?v=4">
 <meta property="og:url" content="https://usedyet.com/{WORD.lower()}/">
 <script type="application/ld+json">{ld}</script>
 <style>
