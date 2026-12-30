@@ -83,7 +83,7 @@ def build(WORD):
     plays_attr = ",".join("%s|%d" % (iso, n) for n, iso in plays)
     last_iso = plays[-1][1]
     times = "twice" if len(plays) == 2 else ("%d times" % len(plays) if len(plays) > 2 else "")
-    yes = "Yes, used " + times if times else "Yes, used"
+    yes = "Already used, " + times if times else "Already used"
     near = one_off(WORD)
     if times:
         title = "Has %s been a Wordle answer? Yes, %s (latest %s, #%d) | UsedYet" % (WORD, times, nice(last_iso, False), plays[-1][0])
