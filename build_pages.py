@@ -64,12 +64,12 @@ def build_unused(WORD):
         qa.append({"@type": "Question", "name": "What does %s mean?" % WORD,
                    "acceptedAnswer": {"@type": "Answer", "text": meaning_txt}})
     answer_html = f'''  <div class="answer go">
-    <div class="big"><span class="dot"></span>Not used, try it!</div>
+    <div class="big"><span class="dot"></span>Not used</div>
     <p><b>{WORD}</b> has never been a Wordle answer</p>
   </div>'''
     body_html = f'''
   <h2>Could {WORD} be a Wordle answer?</h2>
-  <p class="note">It could be. Wordle accepts {WORD} as a guess, and it hasn't been the answer yet, so it's worth a try.</p>
+  <p class="note">It could be. Wordle accepts {WORD} as a guess, and it hasn't been the answer yet.</p>
 '''
     return page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near)
 
@@ -142,7 +142,7 @@ def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="https://usedyet.com/og-image.png?v=4">
+<meta property="og:image" content="https://usedyet.com/og-image.png?v=5">
 <meta property="og:url" content="https://usedyet.com/{WORD.lower()}/">
 <script type="application/ld+json">{ld}</script>
 <style>

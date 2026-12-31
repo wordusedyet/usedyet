@@ -12,7 +12,7 @@
 <meta property="og:description" content="Type a five-letter word and instantly see if it has been a past Wordle answer. No spoilers, no clutter.">
 <meta property="og:url" content="https://usedyet.com/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://usedyet.com/og-image.png?v=4">
+<meta property="og:image" content="https://usedyet.com/og-image.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="UsedYet: Has your Wordle guess been used before? Type a word, get an instant answer.">
@@ -349,7 +349,7 @@ function render() {
       '<div class="small">Wordle won\'t accept <b>' + w + "</b> as a guess</div>";
   } else if (!plays) {
     box.className = "result go";
-    box.innerHTML = '<div class="big"><span class="dot"></span>Not used, try it!</div>' +
+    box.innerHTML = '<div class="big"><span class="dot"></span>Not used</div>' +
       '<div class="small"><b>' + w + "</b> has never been a Wordle answer</div>";
   } else {
     const now = new Date();
