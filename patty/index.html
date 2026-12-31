@@ -50,6 +50,7 @@
   .answer.go .big { color: var(--go); }
   .answer.go .dot { background: var(--go); }
   .answer p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .answer .reuse { display: block; margin-top: 6px; font-size: 12.5px; font-style: italic; opacity: .9; }
   .answer p b { color: inherit; font-weight: inherit; }
   .cta { display: block; text-align: center; margin: 22px 0 4px; padding: 13px 16px; border-radius: 999px;
     background: var(--go); color: light-dark(#ffffff,#0b1f17); font-weight: 700; font-size: 16px; text-decoration: none; }
@@ -97,7 +98,7 @@
   <h1>Has PATTY been a Wordle answer?</h1>
   <div class="answer">
     <div class="big"><span class="dot"></span>Already used</div>
-    <p id="used" data-word="PATTY" data-plays="2022-08-09|416" data-last="2022-08-09"><b>PATTY</b> was the Wordle answer on 8/9/2022 (#416)</p>
+    <p id="used" data-word="PATTY" data-plays="2022-08-09|416" data-last="2022-08-09" data-soon="524"><b>PATTY</b> was the Wordle answer on 8/9/2022 (#416)</p>
   </div>
 
   <h2>What does PATTY mean?</h2>
@@ -133,8 +134,17 @@
   const num = (iso) => { const [y, m, d] = iso.split("-").map(Number); return m + "/" + d + "/" + y; };
   const plays = el.dataset.plays.split(",").map((s) => s.split("|")).sort((a, b) => (a[0] < b[0] ? 1 : -1));
   const days = daysSince(el.dataset.last);
-  const b = document.createElement("b"); b.textContent = el.dataset.word;
-  el.replaceChildren(b, " showed up " + plays.map(([iso, n]) => agoOf(daysSince(iso)) + " on " + num(iso) + " (#" + n + ")").join(" and "));
+  const lines = plays.length > 1
+    ? plays.slice().reverse().map(([iso], i) => (i ? "Used again " : "Used ") + agoOf(daysSince(iso)) + " (" + num(iso) + ")")
+    : ["Last used " + agoOf(daysSince(plays[0][0])) + " (" + num(plays[0][0]) + ")"];
+  const parts = [];
+  lines.forEach((l, i) => { if (i) parts.push(document.createElement("br")); parts.push(l); });
+  if (el.dataset.soon) {
+    const r = document.createElement("span"); r.className = "reuse";
+    r.append("Wordle now reuses old answers.", document.createElement("br"), "Fastest comeback so far: " + Number(el.dataset.soon).toLocaleString("en-US") + " days");
+    parts.push(r);
+  }
+  el.replaceChildren(...parts);
   const since = document.getElementById("since");
   if (since && days > 0) since.textContent = "It's been " + days.toLocaleString("en-US") + (days === 1 ? " day" : " days") + " since " + since.dataset.word + " was last used, and the soonest any word has returned is " + since.dataset.soon + " days.";
   }
