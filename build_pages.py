@@ -176,7 +176,7 @@ def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
   .answer.go .dot {{ background: var(--go); }}
   .answer p {{ margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }}
   #used {{ font-size: 13px; }}
-  .answer .reuse {{ display: block; margin-top: 6px; font-size: 10.5px; font-style: italic; opacity: .9; }}
+  .answer .reuse {{ display: block; margin-top: 6px; font-size: 11.5px; font-style: italic; opacity: .9; }}
   .answer p b {{ color: inherit; font-weight: inherit; }}
   .cta {{ display: block; text-align: center; margin: 22px 0 4px; padding: 13px 16px; border-radius: 999px;
     background: var(--go); color: light-dark(#ffffff,#0b1f17); font-weight: 700; font-size: 16px; text-decoration: none; }}
