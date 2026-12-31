@@ -177,6 +177,7 @@
   footer { width: 100%; max-width: 440px; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 28px; text-align: center; }
   .result { text-align: center; }
   .result .big { justify-content: center; }
+  .result .reuse { display: block; margin-top: 6px; font-size: 12.5px; font-style: italic; opacity: .9; }
 </style>
 </head>
 <body>
@@ -328,6 +329,16 @@ function drawSlots() {
   try { input.setSelectionRange(w.length, w.length); } catch {}
 }
 
+let SOONEST = null;
+function soonest() {
+  if (SOONEST !== null) return SOONEST;
+  let best = 0;
+  for (const k in DATA) {
+    const ds = DATA[k].map(p => Date.parse(p[1])).sort((a, b) => a - b);
+    for (let i = 1; i < ds.length; i++) { const g = Math.round((ds[i] - ds[i - 1]) / 86400000); if (!best || g < best) best = g; }
+  }
+  return (SOONEST = best);
+}
 function render() {
   drawSlots();
   if (!DATA || !WORDS) {
@@ -355,10 +366,13 @@ function render() {
     const now = new Date();
     const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     const agoOf = (iso) => { const n = Math.round((today - Date.parse(iso)) / 86400000); return n <= 0 ? "today" : n === 1 ? "yesterday" : n.toLocaleString("en-US") + " days ago"; };
-    const list = plays.slice().sort((a, b) => (a[1] < b[1] ? 1 : -1)).map(p => agoOf(p[1]) + " on " + num(p[1]) + " (#" + p[0] + ")").join(" and ");
+    const last = plays.slice().sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Already used, twice" : "Already used") + "</div>" +
-      '<div class="small"><b>' + w + "</b> is " + (plays.length > 1 ? "very unlikely" : "unlikely") + " as it was used " + list + "</div>";
+      '<div class="small">' + (plays.length > 1
+        ? plays.slice().sort((a, b) => (a[1] < b[1] ? -1 : 1)).map((p, i) => (i ? "<br>Used again " : "Used ") + agoOf(p[1]) + " (" + num(p[1]) + ")").join("")
+        : "Last used " + agoOf(last[1]) + " (" + num(last[1]) + ")") +
+      (soonest() ? '<span class="reuse">Wordle now reuses old answers.<br>Fastest comeback so far: ' + soonest().toLocaleString("en-US") + " days</span>" : "") + "</div>";
   }
 }
 input.addEventListener("input", render);
