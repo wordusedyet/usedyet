@@ -177,7 +177,8 @@
   footer { width: 100%; max-width: 440px; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 28px; text-align: center; }
   .result { text-align: center; }
   .result .big { justify-content: center; }
-  .result .reuse { display: block; margin-top: 6px; font-size: 12.5px; font-style: italic; opacity: .9; }
+  .result .reuse { display: block; margin-top: 6px; font-size: 10.5px; font-style: italic; opacity: .9; }
+  .result.stop .small { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -370,8 +371,8 @@ function render() {
     box.className = "result stop";
     box.innerHTML = '<div class="big"><span class="dot"></span>' + (plays.length > 1 ? "Already used, twice" : "Already used") + "</div>" +
       '<div class="small">' + (plays.length > 1
-        ? plays.slice().sort((a, b) => (a[1] < b[1] ? -1 : 1)).map((p, i) => (i ? "<br>Used again " : "Used ") + agoOf(p[1]) + " (" + num(p[1]) + ")").join("")
-        : "Last used " + agoOf(last[1]) + " (" + num(last[1]) + ")") +
+        ? plays.slice().sort((a, b) => (a[1] < b[1] ? -1 : 1)).map((p, i) => (i ? "<br>Used again " : "Used ") + agoOf(p[1]) + " (#" + p[0] + ")").join("")
+        : "Last used " + agoOf(last[1]) + " (#" + last[0] + ")") +
       (soonest() ? '<span class="reuse">Wordle now reuses old answers.<br>Fastest comeback so far: ' + soonest().toLocaleString("en-US") + " days</span>" : "") + "</div>";
   }
 }

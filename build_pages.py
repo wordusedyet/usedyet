@@ -175,7 +175,8 @@ def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
   .answer.go .big {{ color: var(--go); }}
   .answer.go .dot {{ background: var(--go); }}
   .answer p {{ margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }}
-  .answer .reuse {{ display: block; margin-top: 6px; font-size: 12.5px; font-style: italic; opacity: .9; }}
+  #used {{ font-size: 13px; }}
+  .answer .reuse {{ display: block; margin-top: 6px; font-size: 10.5px; font-style: italic; opacity: .9; }}
   .answer p b {{ color: inherit; font-weight: inherit; }}
   .cta {{ display: block; text-align: center; margin: 22px 0 4px; padding: 13px 16px; border-radius: 999px;
     background: var(--go); color: light-dark(#ffffff,#0b1f17); font-weight: 700; font-size: 16px; text-decoration: none; }}
@@ -248,8 +249,8 @@ def page_html(WORD, title, desc, qa, answer_html, meaning, body_html, near):
   const plays = el.dataset.plays.split(",").map((s) => s.split("|")).sort((a, b) => (a[0] < b[0] ? 1 : -1));
   const days = daysSince(el.dataset.last);
   const lines = plays.length > 1
-    ? plays.slice().reverse().map(([iso], i) => (i ? "Used again " : "Used ") + agoOf(daysSince(iso)) + " (" + num(iso) + ")")
-    : ["Last used " + agoOf(daysSince(plays[0][0])) + " (" + num(plays[0][0]) + ")"];
+    ? plays.slice().reverse().map(([iso, n], i) => (i ? "Used again " : "Used ") + agoOf(daysSince(iso)) + " (#" + n + ")")
+    : ["Last used " + agoOf(daysSince(plays[0][0])) + " (#" + plays[0][1] + ")"];
   const parts = [];
   lines.forEach((l, i) => {{ if (i) parts.push(document.createElement("br")); parts.push(l); }});
   if (el.dataset.soon) {{
